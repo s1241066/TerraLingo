@@ -18,10 +18,10 @@ import { ModuleALM } from './components/modules/ModuleALM';
 import { ModuleCLT } from './components/modules/ModuleCLT';
 import { ModuleGTM } from './components/modules/ModuleGTM';
 import { ModuleCLL } from './components/modules/ModuleCLL';
+import { ModuleStory } from './components/modules/ModuleStory';
 import { soundEngine } from './audio/soundEngine';
 import confetti from 'canvas-confetti';
 import {
-  Sparkles,
   Play,
   Award,
   Volume2,
@@ -227,6 +227,7 @@ export default function App() {
   const [isCheckInOpen, setIsCheckInOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [activeIncident, setActiveIncident] = useState<IslandIncident | null>(null);
+  const [storyInitialNpcType, setStoryInitialNpcType] = useState<CitizenAnimalType | null>(null);
 
   // Daily Check-in state
   const [checkInDay, setCheckInDay] = useState(1);
@@ -378,16 +379,16 @@ export default function App() {
           if (!check || !check.canPlace) {
             soundEngine.playError();
             if (check?.reason === 'road_reserved') {
-              setToastMessage('⚠️ 交通要道！多格建築的範圍跨越到主要車道，請選擇其他空地或點擊「旋轉」！');
+              setToastMessage('此位置為車道，請選空地或旋轉方向');
             } else if (check?.reason === 'out_of_bounds') {
-              setToastMessage('⚠️ 超出島嶼邊界！請往島嶼內側移動一格再放置。');
+              setToastMessage('超出島嶼範圍，請往內側放置');
             } else {
               const occName = check?.existingBuilding
                 ? BLUEPRINT_CATALOGUE.find(b => b.id === check.existingBuilding?.blueprintId)?.chinese || '現有設施'
                 : '現有設施';
-              setToastMessage(`⚠️ 物體碰撞！建築佔地面積與【${occName}】重疊，請選擇寬敞空地或旋轉方向！`);
+              setToastMessage(`位置與【${occName}】重疊，請換格或旋轉`);
             }
-            setTimeout(() => setToastMessage(null), 3500);
+            setTimeout(() => setToastMessage(null), 2800);
             return;
           }
 
@@ -397,8 +398,8 @@ export default function App() {
           soundEngine.playPlaceItem();
           setMovingBuilding(null);
           setIsMoveMode(false);
-          setToastMessage('✅ 設施已成功擺放至新位置！');
-          setTimeout(() => setToastMessage(null), 3000);
+          setToastMessage('已移動至新位置');
+          setTimeout(() => setToastMessage(null), 2200);
           return;
         }
       }
@@ -409,8 +410,8 @@ export default function App() {
           planetRef.current?.removeBuilding(gx, gz);
           if (planetRef.current) setIslandBuildingCounts(planetRef.current.getIslandBuildingCounts());
           soundEngine.playClick();
-          setToastMessage('💥 建築已拆除！空出該地磚！');
-          setTimeout(() => setToastMessage(null), 2500);
+          setToastMessage('已拆除建築');
+          setTimeout(() => setToastMessage(null), 2000);
         }
         return;
       }
@@ -423,16 +424,16 @@ export default function App() {
         if (!check || !check.canPlace) {
           soundEngine.playError();
           if (check?.reason === 'road_reserved') {
-            setToastMessage('⚠️ 交通要道！此建築佔地範圍跨越主要車道，請往草地內側移動或點擊「旋轉」！');
+            setToastMessage('此位置為車道，請選空地或旋轉方向');
           } else if (check?.reason === 'out_of_bounds') {
-            setToastMessage('⚠️ 超出島嶼邊界！此多格建築無法超出可建範圍，請往內側點擊。');
+            setToastMessage('超出島嶼範圍，請往內側放置');
           } else {
             const occName = check?.existingBuilding
               ? BLUEPRINT_CATALOGUE.find(b => b.id === check.existingBuilding?.blueprintId)?.chinese || '現有建築'
               : '現有建築';
-            setToastMessage(`⚠️ 物體碰撞！佔地範圍與【${occName}】重疊，請選擇寬敞空地或旋轉方向！`);
+            setToastMessage(`位置與【${occName}】重疊，請換格或旋轉`);
           }
-          setTimeout(() => setToastMessage(null), 3500);
+          setTimeout(() => setToastMessage(null), 2800);
           return;
         }
 
@@ -448,7 +449,6 @@ export default function App() {
         if (planetRef.current) setIslandBuildingCounts(planetRef.current.getIslandBuildingCounts());
         soundEngine.playPlaceItem();
         if (!isTeacherMode) {
-          // Increase student prosperity from building
           setProsperity(prev => prev + selectedBlueprint.prosperity);
         }
         confetti({
@@ -458,10 +458,10 @@ export default function App() {
         });
         setToastMessage(
           isTeacherMode
-            ? `✨ 成功佈置【${selectedBlueprint.chinese}】（${fpW}×${fpD} 格）！（教師模式：繁榮度滿級／無限金幣）`
-            : `✨ 成功建造【${selectedBlueprint.chinese}】（${fpW}×${fpD} 格）！島嶼繁榮度 +${selectedBlueprint.prosperity}`
+            ? `已佈置【${selectedBlueprint.chinese}】`
+            : `已建造【${selectedBlueprint.chinese}】 · 繁榮度 +${selectedBlueprint.prosperity}`
         );
-        setTimeout(() => setToastMessage(null), 3500);
+        setTimeout(() => setToastMessage(null), 2600);
         setSelectedBlueprint(null);
       } else if (existing) {
         // Direct click on any existing island object: Pick up and move it immediately!
@@ -472,8 +472,8 @@ export default function App() {
           setIsMoveMode(true);
           soundEngine.playClick();
           const bName = BLUEPRINT_CATALOGUE.find(b => b.id === picked.blueprintId)?.chinese || '設施';
-          setToastMessage(`🏗️ 已拿起【${bName}】！點擊任一空地磚重新擺放，或點擊「旋轉」調整朝向。`);
-          setTimeout(() => setToastMessage(null), 3500);
+          setToastMessage(`已拿起【${bName}】，點擊空地放置`);
+          setTimeout(() => setToastMessage(null), 2500);
         }
       }
     };
@@ -510,9 +510,9 @@ export default function App() {
         soundEngine.playLevelUp();
         confetti({ particleCount: 90, spread: 90, origin: { y: 0.5 } });
         setToastMessage(
-          `🎉 恭喜！繁榮度突破解鎖第 ${nextChap.chapter} 座島嶼【${theme?.name || nextChap.title}】！可在左上角隨時切換五大獨立島嶼設計不同地圖！`
+          `解鎖第 ${nextChap.chapter} 座島嶼【${theme?.name || nextChap.title}】！`
         );
-        setTimeout(() => setToastMessage(null), 5500);
+        setTimeout(() => setToastMessage(null), 4000);
       }
     }
   }, [effectiveProsperity, currentChapter, isTeacherMode, movingBuilding]);
@@ -536,10 +536,10 @@ export default function App() {
 
     setToastMessage(
       isTeacherMode
-        ? '✨ 挑戰成功！（教師模式：全遊戲已開放、資源無限暢玩）'
-        : `✨ 挑戰成功！獲得 +${earnedCoins} 金幣，島嶼繁榮度 +${earnedProsperity}！`
+        ? '挑戰成功！'
+        : `挑戰成功！+${earnedCoins} 金幣 · +${earnedProsperity} 繁榮度`
     );
-    setTimeout(() => setToastMessage(null), 4000);
+    setTimeout(() => setToastMessage(null), 3000);
   };
 
   // Switch between Student Mode and Teacher Mode
@@ -550,11 +550,11 @@ export default function App() {
     if (nextMode === 'teacher') {
       soundEngine.playLevelUp();
       confetti({ particleCount: 70, spread: 80, origin: { y: 0.6 } });
-      setToastMessage('👩‍🏫 已切換至【教師模式】！繁榮度已滿級、所有遊戲直接解鎖，金幣無限暢買所有裝飾！');
+      setToastMessage('已切換至教師模式');
     } else {
-      setToastMessage('🎓 已切換至【學生模式】！依島嶼繁榮度循序解鎖關卡並累積金幣。');
+      setToastMessage('已切換至學生模式');
     }
-    setTimeout(() => setToastMessage(null), 4500);
+    setTimeout(() => setToastMessage(null), 2600);
   };
 
   // Daily Check-In Claim
@@ -572,13 +572,13 @@ export default function App() {
       setSelectedBlueprint(bp);
       setToastMessage(
         isTeacherMode
-          ? `🎁 簽到成功！獲得【${bp.chinese}】，請點選島嶼地磚建造！`
-          : `🎁 簽到成功！獲得 +${reward.coins} 金幣與【${bp.chinese}】，請點選島嶼地磚建造！`
+          ? `簽到成功！獲得【${bp.chinese}】，點擊空地建造`
+          : `簽到成功！+${reward.coins} 金幣與【${bp.chinese}】`
       );
     } else {
-      setToastMessage(isTeacherMode ? '🎁 簽到成功！' : `🎁 簽到成功！獲得 +${reward.coins} 金幣！`);
+      setToastMessage(isTeacherMode ? '簽到成功！' : `簽到成功！+${reward.coins} 金幣`);
     }
-    setTimeout(() => setToastMessage(null), 5000);
+    setTimeout(() => setToastMessage(null), 3500);
   };
 
   // Start game & play Suno Jazz Loop continuously
@@ -595,38 +595,32 @@ export default function App() {
 
       {/* Title Screen Overlay */}
       {gameState === 'title' && (
-        <div className="absolute inset-0 z-40 flex flex-col items-center justify-between p-6 sm:p-10 pointer-events-auto bg-slate-950/45 backdrop-blur-xs text-white">
-          <div className="w-full flex items-center justify-between max-w-5xl">
-            <div className="flex items-center gap-2 text-xs font-black tracking-widest uppercase text-amber-400 bg-amber-950/80 px-3 py-1.5 rounded-full border border-amber-500/40">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>TerraLingo · 國二英語 Unit 5 互動探索島</span>
-            </div>
-            <div className="flex items-center gap-2 text-xs font-semibold text-slate-300">
-              <Volume2 className="w-4 h-4 text-sky-400" />
-              <span>Suno 原創咖啡爵士背景樂循環播放中</span>
-            </div>
+        <div className="absolute inset-0 z-40 flex flex-col items-center justify-between p-4 sm:p-8 lg:p-10 pointer-events-auto bg-slate-950/65 text-white overflow-y-auto">
+          <div className="w-full flex items-center justify-between max-w-4xl">
+            <span className="text-xs font-black tracking-wide text-amber-300">
+              TerraLingo · 國二英語 Unit 5
+            </span>
           </div>
 
           {/* Hero Title */}
-          <div className="text-center max-w-2xl space-y-3">
-            <h1 className="text-4xl sm:text-6xl font-black tracking-tight drop-shadow-lg text-balance">
-              TerraLingo
-            </h1>
-            <p className="text-lg sm:text-2xl font-bold text-amber-300 drop-shadow-sm">
-              Unit 5: How Do We Go to the Hotel?
-            </p>
-            <p className="text-xs sm:text-sm text-slate-200/90 max-w-lg mx-auto font-medium">
-              點擊可愛動物島民拉近互動聊天、挑戰實境街頭問路與交通換乘任務，打造屬於你的 TerraLingo 英語島嶼！
-            </p>
+          <div className="text-center max-w-xl w-full space-y-4 my-auto py-4">
+            <div className="space-y-1.5">
+              <h1 className="text-4xl sm:text-6xl font-black tracking-tight drop-shadow-lg text-balance">
+                TerraLingo
+              </h1>
+              <p className="text-base sm:text-xl font-bold text-amber-300">
+                Unit 5: How Do We Go to the Hotel?
+              </p>
+            </div>
 
-            {/* Student / Teacher Mode Selector on Title Screen */}
-            <div className="pt-2 grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-xl mx-auto text-left">
+            {/* Student / Teacher Mode Selector */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3 text-left">
               <button
                 onClick={() => handleChangeRoleMode('student')}
                 className={`p-3.5 rounded-2xl border-2 transition-all cursor-pointer ${
                   roleMode === 'student'
-                    ? 'bg-emerald-950/90 border-emerald-400 shadow-lg shadow-emerald-500/20 ring-2 ring-emerald-300/40'
-                    : 'bg-slate-900/75 border-slate-700 hover:border-slate-500 opacity-80'
+                    ? 'bg-emerald-950/90 border-emerald-400 shadow-lg ring-2 ring-emerald-300/40'
+                    : 'bg-slate-900/80 border-slate-700 hover:border-slate-500 opacity-85'
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -635,13 +629,13 @@ export default function App() {
                     <span>學生模式</span>
                   </span>
                   {roleMode === 'student' && (
-                    <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-emerald-500 text-slate-950">
-                      已選擇
+                    <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-emerald-500 text-slate-950">
+                      已選
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] text-slate-300 mt-1 leading-relaxed">
-                  循序漸進模式：累積繁榮度依序解鎖五大遊戲，答題賺取金幣購買島嶼裝飾。
+                <p className="text-[11px] text-slate-300 mt-1">
+                  累積繁榮度解鎖關卡，答題賺金幣建設島嶼
                 </p>
               </button>
 
@@ -649,8 +643,8 @@ export default function App() {
                 onClick={() => handleChangeRoleMode('teacher')}
                 className={`p-3.5 rounded-2xl border-2 transition-all cursor-pointer ${
                   roleMode === 'teacher'
-                    ? 'bg-indigo-950/90 border-indigo-400 shadow-lg shadow-indigo-500/20 ring-2 ring-indigo-300/40'
-                    : 'bg-slate-900/75 border-slate-700 hover:border-slate-500 opacity-80'
+                    ? 'bg-indigo-950/90 border-indigo-400 shadow-lg ring-2 ring-indigo-300/40'
+                    : 'bg-slate-900/80 border-slate-700 hover:border-slate-500 opacity-85'
                 }`}
               >
                 <div className="flex items-center justify-between">
@@ -659,39 +653,39 @@ export default function App() {
                     <span>教師模式</span>
                   </span>
                   {roleMode === 'teacher' && (
-                    <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-indigo-400 text-slate-950">
-                      已選擇
+                    <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-indigo-400 text-slate-950">
+                      已選
                     </span>
                   )}
                 </div>
-                <p className="text-[11px] text-slate-300 mt-1 leading-relaxed">
-                  教學示範專用：起始繁榮度滿級、全遊戲直接開放，金幣無限暢買所有裝飾！
+                <p className="text-[11px] text-slate-300 mt-1">
+                  滿級繁榮度、全遊戲開放與無限金幣
                 </p>
               </button>
             </div>
 
-            <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-3">
+            <div className="pt-1 flex justify-center">
               <button
                 onClick={handleStartGame}
-                className="w-full sm:w-auto px-9 py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 hover:from-amber-500 hover:to-rose-600 active:scale-95 text-white font-black text-lg shadow-xl shadow-amber-500/30 flex items-center justify-center gap-2.5 transition-all cursor-pointer"
+                className="w-full sm:w-auto px-9 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 via-orange-500 to-rose-500 hover:from-amber-500 hover:to-rose-600 active:scale-95 text-white font-black text-base sm:text-lg shadow-xl flex items-center justify-center gap-2 transition-all cursor-pointer"
               >
                 <Play className="w-5 h-5 fill-white" />
-                <span>{isTeacherMode ? '以教師模式進入 TerraLingo' : '進入 TerraLingo 開始探索'}</span>
+                <span>進入探索</span>
               </button>
             </div>
           </div>
 
-          <div className="text-xs font-semibold text-slate-300/80 tracking-wide text-center">
-            滑鼠拖曳旋轉島嶼 · 滾輪縮放 · 點擊動物角色拉近對話與挑戰專屬關卡 · 答題賺金幣建造 TerraLingo
+          <div className="text-[11px] font-semibold text-slate-300/80 text-center">
+            拖曳旋轉島嶼 · 點擊動物角色互動
           </div>
         </div>
       )}
 
       {/* Level-Up / Milestone Toast */}
       {toastMessage && (
-        <div className="absolute top-6 left-1/2 -translate-x-1/2 z-50 px-6 py-3 rounded-2xl bg-slate-900/95 text-white font-black text-xs sm:text-sm border-2 border-amber-400 shadow-2xl flex items-center gap-2 animate-bounce-slight max-w-lg text-center">
-          <Award className="w-5 h-5 text-amber-400 shrink-0" />
-          <span>{toastMessage}</span>
+        <div className="pointer-events-none fixed top-3 sm:top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-xl bg-slate-900/95 text-white font-black text-xs sm:text-sm border border-amber-400 shadow-xl flex items-center gap-2 max-w-[90vw] sm:max-w-md text-center">
+          <Award className="w-4 h-4 text-amber-400 shrink-0" />
+          <span className="truncate">{toastMessage}</span>
         </div>
       )}
 
@@ -714,8 +708,8 @@ export default function App() {
             if (planetRef.current) setIslandBuildingCounts(planetRef.current.getIslandBuildingCounts());
             const theme = ISLAND_THEMES.find(t => t.tier === tier);
             if (theme) {
-              setToastMessage(`${theme.emoji} 已切換至【${theme.name}】（獨立地圖配置）！`);
-              setTimeout(() => setToastMessage(null), 2500);
+              setToastMessage(`${theme.emoji} 已切換至 ${theme.name}`);
+              setTimeout(() => setToastMessage(null), 2000);
             }
           }}
           coins={effectiveCoins}
@@ -789,6 +783,7 @@ export default function App() {
           }}
           onOpenIncident={inc => {
             soundEngine.playClick();
+            setStoryInitialNpcType(null);
             setActiveIncident(inc);
           }}
           onOpenShop={() => {
@@ -808,13 +803,13 @@ export default function App() {
             const next = planetRef.current?.cycleTimeOfDay() || 'day';
             setTimeMode(next);
             const modeLabels: Record<TimeOfDayMode, string> = {
-              day: '☀️ 清新白晝',
-              sunset: '🌅 倫敦黃昏晚霞',
-              night: '🌙 倫敦靜夜星空',
-              auto: '⏱️ 自動日夜輪播',
+              day: '白晝',
+              sunset: '黃昏',
+              night: '夜晚',
+              auto: '自動輪播',
             };
-            setToastMessage(`島嶼時光切換至【${modeLabels[next]}】！`);
-            setTimeout(() => setToastMessage(null), 2500);
+            setToastMessage(`時光：${modeLabels[next]}`);
+            setTimeout(() => setToastMessage(null), 1800);
           }}
           onResetCamera={() => {
             soundEngine.playClick();
@@ -825,12 +820,8 @@ export default function App() {
           onToggleBirdsEyeView={() => {
             const next = planetRef.current?.toggleBirdsEyeView() ?? false;
             setIsBirdsEyeView(next);
-            setToastMessage(
-              next
-                ? '🦅 已切換至【鳥瞰俯視圖】（正交規劃視角），方便規劃多格建築配置！'
-                : '🏝️ 已返回 3D 立體環繞視角！'
-            );
-            setTimeout(() => setToastMessage(null), 2500);
+            setToastMessage(next ? '已切換至俯視圖' : '已返回 3D 視角');
+            setTimeout(() => setToastMessage(null), 1800);
           }}
         />
       )}
@@ -850,8 +841,8 @@ export default function App() {
             const fpD = bp.footprint?.d ?? 1;
             setSelectedBlueprint(bp);
             setIsShopOpen(false);
-            setToastMessage(`🔨 準備建造【${bp.chinese}】（佔地 ${fpW}×${fpD} 格），請點擊島嶼上的空地！`);
-            setTimeout(() => setToastMessage(null), 3500);
+            setToastMessage(`請點擊空地佈置【${bp.chinese}】(${fpW}×${fpD})`);
+            setTimeout(() => setToastMessage(null), 2600);
           }}
           onClose={() => setIsShopOpen(false)}
         />
@@ -859,20 +850,13 @@ export default function App() {
 
       {/* ⚙️ Game Settings Modal (Compact Student Mode vs Teacher Mode) */}
       {isSettingsOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-950/45">
-          <div className="relative w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border-2 border-indigo-400 shadow-2xl overflow-hidden max-h-[82vh] flex flex-col">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 bg-slate-950/50">
+          <div className="relative w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border-2 border-indigo-400 shadow-2xl overflow-hidden max-h-[85vh] flex flex-col">
             {/* Header */}
-            <div className="px-4 py-3 bg-gradient-to-r from-indigo-600 via-purple-600 to-slate-900 text-white flex items-center justify-between">
+            <div className="px-4 py-2.5 bg-gradient-to-r from-indigo-600 via-purple-600 to-slate-900 text-white flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="p-1.5 rounded-lg bg-white/15">
-                  <Settings className="w-4 h-4" />
-                </div>
-                <div>
-                  <div className="text-[9.5px] uppercase tracking-widest font-black text-indigo-200">
-                    Game Mode & Preferences
-                  </div>
-                  <h2 className="text-base font-black">遊戲設定與模式切換</h2>
-                </div>
+                <Settings className="w-4 h-4" />
+                <h2 className="text-base font-black">模式設定</h2>
               </div>
               <button
                 onClick={() => setIsSettingsOpen(false)}
@@ -884,107 +868,73 @@ export default function App() {
             </div>
 
             {/* Body */}
-            <div className="p-4 space-y-3 overflow-y-auto">
-              <div className="space-y-1">
-                <h3 className="text-sm font-black text-slate-900 dark:text-white">
-                  選擇遊玩模式（教學展示 / 學生練習）
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  可隨時在此切換模式。切換至教師模式後，將自動解鎖滿級繁榮度、全部關卡與無限金幣。
-                </p>
-              </div>
-
-              <div className="space-y-3">
-                {/* Student Mode Card */}
-                <button
-                  onClick={() => {
-                    handleChangeRoleMode('student');
-                    setIsSettingsOpen(false);
-                  }}
-                  className={`w-full p-4 rounded-2xl border-2 text-left transition-all cursor-pointer ${
-                    roleMode === 'student'
-                      ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 ring-2 ring-emerald-400/40 shadow-md'
-                      : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:border-emerald-400'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0">
-                        <GraduationCap className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <div className="font-black text-sm text-slate-900 dark:text-white">
-                          🎓 學生模式（Student Mode）
-                        </div>
-                        <div className="text-[11px] text-emerald-700 dark:text-emerald-300 font-bold">
-                          標準闖關成長體驗
-                        </div>
-                      </div>
-                    </div>
-                    {roleMode === 'student' && (
-                      <span className="text-xs font-black px-2.5 py-1 rounded-xl bg-emerald-600 text-white flex items-center gap-1">
-                        <CheckCircle2 className="w-3.5 h-3.5" /> 使用中
-                      </span>
-                    )}
-                  </div>
-                  <ul className="mt-2.5 text-xs text-slate-600 dark:text-slate-300 space-y-1 pl-1">
-                    <li>• 初始繁榮度 {prosperity} 點、金幣 {coins} 枚</li>
-                    <li>• 隨島嶼繁榮度提升依序解鎖五大英語實境小遊戲</li>
-                    <li>• 透過挑戰答題賺取金幣，購買建築與島嶼裝飾</li>
-                  </ul>
-                </button>
-
-                {/* Teacher Mode Card */}
-                <button
-                  onClick={() => {
-                    handleChangeRoleMode('teacher');
-                    setIsSettingsOpen(false);
-                  }}
-                  className={`w-full p-4 rounded-2xl border-2 text-left transition-all cursor-pointer ${
-                    roleMode === 'teacher'
-                      ? 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-500 ring-2 ring-indigo-400/40 shadow-md'
-                      : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:border-indigo-400'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
-                        <ShieldCheck className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <div className="font-black text-sm text-slate-900 dark:text-white">
-                          👩‍🏫 教師模式（Teacher Mode）
-                        </div>
-                        <div className="text-[11px] text-indigo-700 dark:text-indigo-300 font-bold">
-                          課堂展示・全資源解鎖
-                        </div>
-                      </div>
-                    </div>
-                    {roleMode === 'teacher' && (
-                      <span className="text-xs font-black px-2.5 py-1 rounded-xl bg-indigo-600 text-white flex items-center gap-1">
-                        <CheckCircle2 className="w-3.5 h-3.5" /> 使用中
-                      </span>
-                    )}
-                  </div>
-                  <ul className="mt-2.5 text-xs text-slate-600 dark:text-slate-300 space-y-1 pl-1">
-                    <li>• 島嶼繁榮度一開始即為滿級（{MAX_TEACHER_PROSPERITY} ★滿級），五大主題島嶼全部解鎖可自由切換</li>
-                    <li>• 直接開放遊玩全部五大英語小遊戲（街頭導航、問路、快遞、隨堂、熱線）</li>
-                    <li className="flex items-center gap-1">
-                      <Coins className="w-3.5 h-3.5 text-amber-500 inline shrink-0" />
-                      <span>金幣無限（∞），可自由購買並佈置工坊內所有建築與裝飾</span>
-                    </li>
-                  </ul>
-                </button>
-              </div>
-            </div>
-
-            {/* Footer */}
-            <div className="px-6 py-3.5 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex justify-end">
+            <div className="p-3.5 sm:p-4 space-y-2.5 overflow-y-auto">
+              {/* Student Mode Card */}
               <button
-                onClick={() => setIsSettingsOpen(false)}
-                className="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white text-xs font-black cursor-pointer transition-colors"
+                onClick={() => {
+                  handleChangeRoleMode('student');
+                  setIsSettingsOpen(false);
+                }}
+                className={`w-full p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer ${
+                  roleMode === 'student'
+                    ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-500 ring-2 ring-emerald-400/40 shadow-sm'
+                    : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:border-emerald-400'
+                }`}
               >
-                關閉視窗
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-xl bg-emerald-500 text-white flex items-center justify-center shrink-0">
+                      <GraduationCap className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <div className="font-black text-sm text-slate-900 dark:text-white">
+                        學生模式
+                      </div>
+                      <div className="text-[11px] text-slate-600 dark:text-slate-300">
+                        依繁榮度解鎖關卡 · 答題賺取金幣
+                      </div>
+                    </div>
+                  </div>
+                  {roleMode === 'student' && (
+                    <span className="text-[11px] font-black px-2 py-0.5 rounded-lg bg-emerald-600 text-white flex items-center gap-1 shrink-0">
+                      <CheckCircle2 className="w-3 h-3" /> 使用中
+                    </span>
+                  )}
+                </div>
+              </button>
+
+              {/* Teacher Mode Card */}
+              <button
+                onClick={() => {
+                  handleChangeRoleMode('teacher');
+                  setIsSettingsOpen(false);
+                }}
+                className={`w-full p-3.5 rounded-2xl border-2 text-left transition-all cursor-pointer ${
+                  roleMode === 'teacher'
+                    ? 'bg-indigo-50 dark:bg-indigo-950/60 border-indigo-500 ring-2 ring-indigo-400/40 shadow-sm'
+                    : 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:border-indigo-400'
+                }`}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center shrink-0">
+                      <ShieldCheck className="w-5 h-5" />
+                    </div>
+                    <div>
+                      <div className="font-black text-sm text-slate-900 dark:text-white">
+                        教師模式
+                      </div>
+                      <div className="text-[11px] text-slate-600 dark:text-slate-300">
+                        繁榮度滿級 · 全遊戲開放 · 金幣無限
+                      </div>
+                    </div>
+                  </div>
+                  {roleMode === 'teacher' && (
+                    <span className="text-[11px] font-black px-2 py-0.5 rounded-lg bg-indigo-600 text-white flex items-center gap-1 shrink-0">
+                      <CheckCircle2 className="w-3 h-3" /> 使用中
+                    </span>
+                  )}
+                </div>
               </button>
             </div>
           </div>
@@ -1050,6 +1000,19 @@ export default function App() {
             setActiveIncident(null);
           }}
           onClose={() => setActiveIncident(null)}
+        />
+      )}
+
+      {activeIncident?.type === 'story_mode' && (
+        <ModuleStory
+          initialNpcType={storyInitialNpcType}
+          onAwardPoints={(earnedCoins, earnedProsperity) => {
+            handleReward(earnedCoins, earnedProsperity);
+          }}
+          onClose={() => {
+            setActiveIncident(null);
+            setStoryInitialNpcType(null);
+          }}
         />
       )}
 
@@ -1129,148 +1092,139 @@ export default function App() {
               return <BookOpen className="w-5 h-5 text-purple-400" />;
             case 'counselor_call':
               return <PhoneCall className="w-5 h-5 text-rose-400" />;
+            case 'story_mode':
+              return <BookOpen className="w-5 h-5 text-amber-400" />;
             default:
               return <Play className="w-5 h-5 text-emerald-400" />;
           }
         };
 
         return (
-          <div className="pointer-events-none fixed inset-0 z-50 flex items-end sm:items-center justify-end p-2.5 sm:p-4">
-            <div className="pointer-events-auto relative w-full sm:w-[340px] md:w-[360px] rounded-2xl bg-slate-900/95 border-2 border-emerald-400/80 shadow-2xl overflow-hidden flex flex-col max-h-[46vh] sm:max-h-[78vh]">
+          <div className="pointer-events-none fixed inset-0 z-50 flex items-end sm:items-center justify-end p-0 sm:p-4">
+            <div className="pointer-events-auto relative w-full sm:w-[330px] lg:w-[370px] rounded-t-2xl sm:rounded-2xl bg-slate-900/95 border-t-2 sm:border-2 border-emerald-400/80 shadow-2xl overflow-hidden flex flex-col max-h-[48vh] sm:max-h-[82vh]">
               {/* Compact Modal Header */}
-              <div className="px-3.5 py-2.5 bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 border-b border-emerald-500/30 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-emerald-500 via-teal-400 to-cyan-300 border border-white shadow-md flex items-center justify-center text-xl shrink-0">
+              <div className="px-3.5 py-2 bg-slate-900 border-b border-emerald-500/30 flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 min-w-0">
+                  <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-500 via-teal-400 to-cyan-300 border border-white flex items-center justify-center text-lg shrink-0">
                     {meta.emoji}
                   </div>
                   <div className="min-w-0">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      <h3 className="text-sm font-black text-white truncate">
-                        {interactingCitizen.name || meta.label}
-                      </h3>
-                      <span className="text-[9.5px] px-1.5 py-0.5 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-600 font-bold shrink-0">
-                        {interactingCitizen.speciesLabel || meta.label}
-                      </span>
-                    </div>
-                    <p className="text-[10px] text-amber-300 font-medium truncate">
-                      🔍 面對面互動 · {interactingCitizen.state === 'enjoying_cafe'
-                        ? '咖啡廳旁休息'
-                        : interactingCitizen.state === 'sightseeing_hotel'
-                        ? '飯店前觀光'
-                        : interactingCitizen.state === 'waiting_bus'
-                        ? '等候紅巴士'
-                        : '隨時聊天與挑戰'}
+                    <h3 className="text-sm font-black text-white truncate">
+                      {interactingCitizen.name || meta.label}
+                    </h3>
+                    <p className="text-[10px] text-slate-400 truncate">
+                      {interactingCitizen.speciesLabel || meta.label}
                     </p>
                   </div>
                 </div>
                 <button
                   onClick={closeCitizenModal}
                   className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold flex items-center gap-1 cursor-pointer shrink-0 border border-slate-700"
-                  aria-label="關閉並恢復全景"
+                  aria-label="返回全景"
                 >
                   <X className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">全景</span>
+                  <span className="hidden sm:inline">返回</span>
                 </button>
               </div>
 
-              {/* Compact Scrollable Body: 1-to-1 Mapped Game + Interactive Chat */}
+              {/* Compact Scrollable Body */}
               <div className="p-3 overflow-y-auto space-y-2.5 flex-1">
-                {/* 1. Compact Dedicated Mini-Game Card */}
+                {/* 1. Dedicated Mini-Game Card */}
                 <div
                   className={`p-2.5 rounded-xl border transition-all ${
                     isPrimaryUnlocked
-                      ? 'bg-gradient-to-br from-emerald-950/75 to-slate-900 border-emerald-400/70 shadow-md'
+                      ? 'bg-emerald-950/60 border-emerald-400/70'
                       : 'bg-slate-950/80 border-slate-700'
                   }`}
                 >
-                  <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <span className="text-[10px] font-black px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 border border-amber-400/40">
-                      專屬關卡 · {assignedIncident.levelTitle}
-                    </span>
-                    {isPrimaryUnlocked ? (
-                      <span className="text-[10px] text-emerald-400 font-black flex items-center gap-0.5">
-                        <CheckCircle2 className="w-3 h-3" /> 可立即遊玩
-                      </span>
-                    ) : (
-                      <span className="text-[10px] text-slate-400 font-bold flex items-center gap-0.5">
-                        <Lock className="w-3 h-3" /> 需繁榮度 {assignedIncident.requiredProsperity}
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="flex items-start gap-2.5">
-                    <div className="w-10 h-10 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center shrink-0">
+                  <div className="flex items-center gap-2.5">
+                    <div className="w-9 h-9 rounded-xl bg-slate-900 border border-slate-700 flex items-center justify-center shrink-0">
                       {getGameIcon(assignedIncident.type)}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <h4 className="text-sm font-black text-white leading-snug">
+                      <h4 className="text-xs sm:text-sm font-black text-white truncate">
                         {assignedIncident.titleChinese}
                       </h4>
-                      <p className="text-[11px] text-slate-300 mt-0.5 leading-relaxed">
-                        {assignedIncident.summary}
-                      </p>
+                      <div className="text-[10px] text-amber-300 font-bold">
+                        {assignedIncident.levelTitle}
+                      </div>
                     </div>
                   </div>
 
-                  <div className="mt-2.5 flex items-center gap-2">
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
                     {isPrimaryUnlocked ? (
                       <button
                         onClick={() => {
                           soundEngine.playClick();
                           closeCitizenModal();
+                          setStoryInitialNpcType(null);
                           setActiveIncident(assignedIncident);
                         }}
-                        className="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs shadow-md flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
+                        className="flex-1 min-w-[96px] py-1.5 px-3 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs flex items-center justify-center gap-1.5 active:scale-95 cursor-pointer"
                       >
                         <Play className="w-3.5 h-3.5 fill-slate-950" />
-                        <span>遊玩這個關卡</span>
+                        <span>開始關卡</span>
                       </button>
                     ) : (
-                      <div className="flex-1 py-2 px-3 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-bold text-slate-400 flex items-center justify-center gap-1.5">
-                        <Lock className="w-3.5 h-3.5" />
-                        <span>尚需 {assignedIncident.requiredProsperity - effectiveProsperity} 點繁榮度解鎖</span>
+                      <div className="flex-1 min-w-[96px] py-1.5 px-3 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-bold text-slate-400 flex items-center justify-center gap-1">
+                        <Lock className="w-3 h-3" />
+                        <span>需繁榮度 {assignedIncident.requiredProsperity}</span>
                       </div>
                     )}
 
                     <button
-                      onClick={() => setShowAllQuestsInModal(v => !v)}
-                      className="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold border border-slate-700 flex items-center gap-1 cursor-pointer shrink-0"
+                      onClick={() => {
+                        soundEngine.playClick();
+                        const npcType = interactingCitizen.type;
+                        const storyQuest =
+                          ISLAND_INCIDENTS.find(i => i.type === 'story_mode') || assignedIncident;
+                        closeCitizenModal();
+                        setStoryInitialNpcType(npcType);
+                        setActiveIncident(storyQuest);
+                      }}
+                      className="px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-[11px] font-black flex items-center gap-1 active:scale-95 cursor-pointer shrink-0"
                     >
-                      <span>全部關卡</span>
+                      <BookOpen className="w-3.5 h-3.5" />
+                      <span>角色故事</span>
+                    </button>
+
+                    <button
+                      onClick={() => setShowAllQuestsInModal(v => !v)}
+                      className="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px] font-bold border border-slate-700 flex items-center gap-1 cursor-pointer shrink-0"
+                    >
+                      <span>其他</span>
                       <ChevronDown className={`w-3.5 h-3.5 transition-transform ${showAllQuestsInModal ? 'rotate-180' : ''}`} />
                     </button>
                   </div>
 
                   {showAllQuestsInModal && (
-                    <div className="mt-2.5 pt-2.5 border-t border-slate-700/80 space-y-1.5">
+                    <div className="mt-2 pt-2 border-t border-slate-700/80 space-y-1">
                       {ISLAND_INCIDENTS.filter(i => i.id !== assignedIncident.id).map(inc => {
                         const unlocked = isTeacherMode || effectiveProsperity >= inc.requiredProsperity;
                         return (
                           <div
                             key={inc.id}
-                            className="flex items-center justify-between gap-2 p-2 rounded-xl bg-slate-900/90 border border-slate-800"
+                            className="flex items-center justify-between gap-2 p-1.5 rounded-lg bg-slate-900/90 border border-slate-800"
                           >
                             <div className="flex items-center gap-2 min-w-0">
                               <div className="shrink-0">{getGameIcon(inc.type)}</div>
-                              <div className="min-w-0">
-                                <div className="text-[11px] font-black text-white truncate">{inc.titleChinese}</div>
-                                <div className="text-[10px] text-slate-400">{inc.levelTitle}</div>
-                              </div>
+                              <div className="text-[11px] font-black text-white truncate">{inc.titleChinese}</div>
                             </div>
                             {unlocked ? (
                               <button
                                 onClick={() => {
                                   soundEngine.playClick();
                                   closeCitizenModal();
+                                  setStoryInitialNpcType(null);
                                   setActiveIncident(inc);
                                 }}
-                                className="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[10px] cursor-pointer shrink-0"
+                                className="px-2 py-0.5 rounded-md bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[10px] cursor-pointer shrink-0"
                               >
                                 遊玩
                               </button>
                             ) : (
                               <span className="text-[10px] text-slate-500 font-bold shrink-0">
-                                🔒 {inc.requiredProsperity}點
+                                🔒 {inc.requiredProsperity}
                               </span>
                             )}
                           </div>
@@ -1281,11 +1235,11 @@ export default function App() {
                 </div>
 
                 {/* 2. Interactive Animal Dialogue History */}
-                <div className="space-y-2">
+                <div className="space-y-1.5">
                   <div className="flex items-center justify-between px-0.5">
-                    <span className="text-xs font-black text-emerald-300 flex items-center gap-1.5">
+                    <span className="text-xs font-black text-emerald-300 flex items-center gap-1">
                       <MessageSquare className="w-3.5 h-3.5" />
-                      <span>與 {interactingCitizen.name || meta.label} 英文對話</span>
+                      <span>英語對話</span>
                     </span>
                     <button
                       onClick={() => {
@@ -1294,20 +1248,20 @@ export default function App() {
                         setNpcChatHistory(prev => [...prev, { role: 'npc', textEn: nextLine }]);
                         soundEngine.speakEnglish(nextLine, 'US', undefined, 0.86);
                       }}
-                      className="text-[11px] font-black text-sky-300 hover:text-white flex items-center gap-1 cursor-pointer"
+                      className="text-[11px] font-bold text-sky-300 hover:text-white flex items-center gap-1 cursor-pointer"
                     >
-                      <RefreshCw className="w-3 h-3" /> 聽一句新問候
+                      <RefreshCw className="w-3 h-3" /> 換句問候
                     </button>
                   </div>
 
-                  <div className="p-2 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2 max-h-32 sm:max-h-40 overflow-y-auto">
+                  <div className="p-2 rounded-xl bg-slate-950/90 border border-slate-800 space-y-2 max-h-28 sm:max-h-40 overflow-y-auto">
                     {npcChatHistory.map((turn, idx) => (
                       <div
                         key={idx}
                         className={`flex flex-col ${turn.role === 'user' ? 'items-end' : 'items-start'}`}
                       >
                         <div
-                          className={`max-w-[92%] rounded-2xl px-3 py-2 text-xs space-y-1 ${
+                          className={`max-w-[92%] rounded-2xl px-2.5 py-1.5 text-xs space-y-1 ${
                             turn.role === 'user'
                               ? 'bg-sky-600 text-white rounded-br-sm'
                               : 'bg-slate-800/95 text-slate-100 border border-slate-700 rounded-bl-sm'
@@ -1320,14 +1274,14 @@ export default function App() {
                                 <button
                                   onClick={() => soundEngine.speakEnglish(turn.textEn, 'US', undefined, 0.86)}
                                   className="p-1 rounded-md bg-slate-900 hover:bg-sky-500/20 text-sky-300 cursor-pointer"
-                                  title="美式發音"
+                                  title="發音"
                                 >
                                   <Volume2 className="w-3 h-3" />
                                 </button>
                                 <button
                                   onClick={() => soundEngine.speakEnglish(turn.textEn, 'US', undefined, 0.62)}
                                   className="px-1 py-0.5 rounded-md bg-cyan-800 hover:bg-cyan-700 text-white text-[9px] font-bold cursor-pointer"
-                                  title="慢速播放"
+                                  title="慢速"
                                 >
                                   🐢
                                 </button>
@@ -1337,37 +1291,29 @@ export default function App() {
                           {turn.textZh && (
                             <div className="text-[11px] text-slate-300">{turn.textZh}</div>
                           )}
-                          {turn.learningTip && (
-                            <div className="text-[10px] text-amber-300/95 bg-amber-950/40 px-2 py-1 rounded-lg border border-amber-500/30">
-                              💡 {turn.learningTip}
-                            </div>
-                          )}
                         </div>
                       </div>
                     ))}
                     {isNpcChatLoading && (
                       <div className="flex items-center gap-1.5 text-xs text-emerald-300 px-2 py-1">
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        <span>{interactingCitizen.name || meta.label} 正在思考怎麼回答你...</span>
+                        <span>回覆中...</span>
                       </div>
                     )}
                   </div>
 
                   {/* Clickable Conversation Prompt Chips */}
-                  <div className="space-y-1">
-                    <div className="text-[10px] font-bold text-slate-400">點擊對話內容快速發問：</div>
-                    <div className="flex flex-wrap gap-1.5">
-                      {npcQuickReplies.map((promptText, idx) => (
-                        <button
-                          key={idx}
-                          disabled={isNpcChatLoading}
-                          onClick={() => sendNpcDialogue(promptText)}
-                          className="text-left px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-sky-900/60 text-sky-200 border border-slate-700 hover:border-sky-400 text-[11px] font-bold transition-colors cursor-pointer disabled:opacity-50"
-                        >
-                          💬 {promptText}
-                        </button>
-                      ))}
-                    </div>
+                  <div className="flex flex-wrap gap-1">
+                    {npcQuickReplies.map((promptText, idx) => (
+                      <button
+                        key={idx}
+                        disabled={isNpcChatLoading}
+                        onClick={() => sendNpcDialogue(promptText)}
+                        className="text-left px-2 py-1 rounded-lg bg-slate-800 hover:bg-sky-900/60 text-sky-200 border border-slate-700 hover:border-sky-400 text-[10.5px] font-bold transition-colors cursor-pointer disabled:opacity-50"
+                      >
+                        {promptText}
+                      </button>
+                    ))}
                   </div>
 
                   {/* Open Chat Input Box */}
@@ -1376,29 +1322,28 @@ export default function App() {
                       e.preventDefault();
                       sendNpcDialogue(npcChatInput);
                     }}
-                    className="flex items-center gap-1.5 pt-0.5"
+                    className="flex items-center gap-1.5"
                   >
                     <input
                       type="text"
                       value={npcChatInput}
                       onChange={e => setNpcChatInput(e.target.value)}
-                      placeholder="輸入英文或中文跟角色對話（如：Where is City Bank?）"
-                      className="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none text-xs text-white placeholder:text-slate-500"
+                      placeholder="輸入英文或中文對話..."
+                      className="flex-1 px-2.5 py-1.5 rounded-xl bg-slate-950 border border-slate-700 focus:border-emerald-400 focus:outline-none text-xs text-white placeholder:text-slate-500"
                     />
                     <button
                       type="submit"
                       disabled={!npcChatInput.trim() || isNpcChatLoading}
-                      className="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-black text-xs flex items-center gap-1 cursor-pointer transition-colors shrink-0"
+                      className="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:bg-slate-800 disabled:text-slate-500 text-slate-950 font-black text-xs flex items-center gap-1 cursor-pointer transition-colors shrink-0"
                     >
                       <Send className="w-3.5 h-3.5" />
-                      <span>傳送</span>
                     </button>
                   </form>
                 </div>
               </div>
 
               {/* Modal Footer */}
-              <div className="px-3.5 py-2.5 bg-slate-950 border-t border-slate-800 flex gap-2">
+              <div className="px-3.5 py-2 bg-slate-950 border-t border-slate-800 flex gap-2">
                 <button
                   onClick={() => {
                     soundEngine.playSuccess();
@@ -1407,23 +1352,23 @@ export default function App() {
                     }
                     setToastMessage(
                       isTeacherMode
-                        ? `🤝 與【${interactingCitizen.name || meta.label}】友善互動完成！`
-                        : `🤝 與【${interactingCitizen.name || meta.label}】友善互動，金幣 +15！`
+                        ? `與 ${interactingCitizen.name || meta.label} 互動完成`
+                        : `互動完成！+15 金幣`
                     );
-                    setTimeout(() => setToastMessage(null), 2500);
+                    setTimeout(() => setToastMessage(null), 2200);
                     closeCitizenModal();
                   }}
-                  className="flex-1 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-amber-400 font-bold text-xs border border-slate-700 flex items-center justify-center gap-1.5 cursor-pointer transition-all"
+                  className="flex-1 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-amber-400 font-bold text-xs border border-slate-700 flex items-center justify-center gap-1 cursor-pointer transition-all"
                 >
                   <Heart className="w-3.5 h-3.5 fill-amber-400" />
-                  <span>{isTeacherMode ? '友善擊掌' : '友善擊掌 (+15 金幣)'}</span>
+                  <span>{isTeacherMode ? '擊掌' : '擊掌 (+15 金幣)'}</span>
                 </button>
 
                 <button
                   onClick={closeCitizenModal}
-                  className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 font-bold text-xs border border-slate-700 cursor-pointer transition-all"
+                  className="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-slate-300 font-bold text-xs border border-slate-700 cursor-pointer transition-all"
                 >
-                  返回全景
+                  返回
                 </button>
               </div>
             </div>

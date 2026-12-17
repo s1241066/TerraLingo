@@ -26,7 +26,6 @@ import {
   Footprints,
   Shuffle,
   BookOpen,
-  HelpCircle,
   Trophy,
   Sparkles,
   Eye,
@@ -505,42 +504,32 @@ export const ModuleTPR: React.FC<ModuleTPRProps> = ({ onCompleteMission, onClose
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-3 bg-slate-950/45 select-none">
-      <div className="relative w-full max-w-xl bg-slate-900 rounded-2xl shadow-2xl border-2 border-emerald-400 overflow-hidden flex flex-col max-h-[84vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/50 select-none">
+      <div className="relative w-full max-w-xl lg:max-w-4xl bg-slate-900 rounded-2xl shadow-2xl border-2 border-emerald-400 overflow-hidden flex flex-col max-h-[88vh]">
         {/* Header */}
         <div className="px-3.5 sm:px-4 py-2.5 bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 text-white flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <div className="p-1.5 bg-white/20 rounded-xl shadow-xs shrink-0">
               <Compass className="w-4 h-4" />
             </div>
-            <div className="min-w-0">
-              <div className="text-[10px] uppercase tracking-wider font-black text-emerald-100 flex items-center gap-1.5 flex-wrap">
-                <span>街頭導航救援</span>
-                <span className="bg-emerald-950/80 text-[10px] px-1.5 py-0.2 rounded-full font-black border border-emerald-400/40 text-emerald-200">
-                  {activeTab === 'map_nav' ? `第 ${round}/${TOTAL_STAGES} 關` : `答對 ${quizScore} 題`}
-                </span>
-              </div>
-              <h2 className="text-sm sm:text-base font-black leading-tight truncate flex items-center gap-1.5">
-                <span>街頭實境救援</span>
-                <span className="text-[10px] font-semibold px-1.5 py-0.2 rounded-md bg-white/20 text-emerald-50 hidden sm:inline">
-                  Unit 5 實境地圖
-                </span>
-              </h2>
-            </div>
+            <h2 className="text-sm sm:text-base font-black leading-tight truncate flex items-center gap-2">
+              <span>街頭導航</span>
+              <span className="bg-emerald-950/75 text-[10px] px-2 py-0.5 rounded-full font-black border border-emerald-400/40 text-emerald-200">
+                {activeTab === 'map_nav' ? `第 ${round}/${TOTAL_STAGES} 關` : `答對 ${quizScore} 題`}
+              </span>
+            </h2>
           </div>
 
           <div className="flex items-center gap-1.5 shrink-0">
-            {/* Quick Randomize Button */}
             <button
               onClick={activeTab === 'map_nav' ? handleRandomizeCurrentStage : handleRandomizeQuizQuestion}
-              title="隨機換一題（保持當前進度）"
-              className="flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-black text-[11px] shadow-sm transition-all cursor-pointer"
+              title="隨機換一題"
+              className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-950 font-black text-[11px] shadow-sm transition-all cursor-pointer"
             >
               <Shuffle className="w-3 h-3" />
-              <span className="hidden sm:inline">隨機換題</span>
+              <span className="hidden sm:inline">換題</span>
             </button>
 
-            {/* Close Button */}
             <button
               onClick={handleSafeClose}
               className="w-7 h-7 rounded-full bg-black/20 hover:bg-black/30 text-white font-bold flex items-center justify-center transition-transform active:scale-90 cursor-pointer text-xs"
@@ -550,7 +539,7 @@ export const ModuleTPR: React.FC<ModuleTPRProps> = ({ onCompleteMission, onClose
           </div>
         </div>
 
-        {/* Tab Switcher: 街區走位導航 vs 課本情境救援題庫 */}
+        {/* Tab Switcher */}
         <div className="flex border-b border-slate-800 bg-slate-950 px-2.5 pt-1 gap-1.5">
           <button
             onClick={() => {
@@ -564,7 +553,7 @@ export const ModuleTPR: React.FC<ModuleTPRProps> = ({ onCompleteMission, onClose
             }`}
           >
             <Navigation className="w-3.5 h-3.5" />
-            <span>🧭 街區實境走位</span>
+            <span>街區實境走位</span>
             <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-emerald-950 text-emerald-300 border border-emerald-700">
               {completedStagesCount}/{TOTAL_STAGES}
             </span>
@@ -582,21 +571,19 @@ export const ModuleTPR: React.FC<ModuleTPRProps> = ({ onCompleteMission, onClose
             }`}
           >
             <BookOpen className="w-3.5 h-3.5" />
-            <span>📋 情境救援題庫</span>
+            <span>情境救援題庫</span>
           </button>
         </div>
 
         {/* ========================================================= */}
-        {/* 🧭 TAB 1: 街區實境走位導航 (Interactive Map Navigation) */}
+        {/* TAB 1: Interactive Map Navigation */}
         {/* ========================================================= */}
         {activeTab === 'map_nav' && (
           <div className="p-2.5 sm:p-3.5 flex-1 overflow-y-auto space-y-2.5">
             {/* 5-Stage Visual Progress Bar */}
-            <div className="p-2.5 rounded-2xl bg-slate-950/80 border border-slate-800 flex items-center justify-between gap-2 shadow-xs">
+            <div className="px-3 py-2 rounded-xl bg-slate-950/80 border border-slate-800 flex items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="text-[11px] font-black text-slate-300">
-                  🎯 5 題救援通關進度：
-                </span>
+                <span className="text-[11px] font-black text-slate-300">進度</span>
                 <div className="flex items-center gap-1.5">
                   {[1, 2, 3, 4, 5].map(step => {
                     const isDone = completedStagesCount >= step;
@@ -604,11 +591,11 @@ export const ModuleTPR: React.FC<ModuleTPRProps> = ({ onCompleteMission, onClose
                     return (
                       <div
                         key={step}
-                        className={`w-6 h-6 rounded-full flex items-center justify-center text-[10px] font-black transition-all ${
+                        className={`w-5 h-5 sm:w-6 sm:h-6 rounded-full flex items-center justify-center text-[10px] font-black transition-all ${
                           isDone
-                            ? 'bg-emerald-500 text-white shadow-xs'
+                            ? 'bg-emerald-500 text-white'
                             : isCurrent
-                            ? 'bg-amber-400 text-slate-900 ring-2 ring-amber-300 scale-110 font-black'
+                            ? 'bg-amber-400 text-slate-900 ring-2 ring-amber-300'
                             : 'bg-slate-800 text-slate-500 border border-slate-700'
                         }`}
                       >
@@ -621,229 +608,116 @@ export const ModuleTPR: React.FC<ModuleTPRProps> = ({ onCompleteMission, onClose
 
               <div className="text-[11px] font-bold text-slate-400">
                 {isAllFiveCleared ? (
-                  <span className="text-emerald-400 font-black">★ 全部 5 題已通過！</span>
+                  <span className="text-emerald-400 font-black">全部完成</span>
                 ) : (
                   <span>
-                    第 <strong className="text-amber-400">{round}</strong> / 5 題（剩餘 {TOTAL_STAGES - round} 題）
+                    第 <strong className="text-amber-400">{round}</strong> / {TOTAL_STAGES} 題
                   </span>
                 )}
               </div>
             </div>
 
-            {/* Scenario Header — Destination strictly hidden until solved or 3 mistakes */}
-            <div className="p-3 rounded-2xl bg-slate-800/90 border border-emerald-500/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 shadow-sm">
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-xl shadow-xs border border-emerald-300 shrink-0">
-                  {gameState === 'cleared' || mistakeCount >= 3 ? currentMission.targetIcon : '🎧'}
+            {/* Unified Scenario + Audio Prompt Card */}
+            <div className="p-2.5 sm:p-3 rounded-2xl bg-slate-800/90 border border-emerald-500/40 space-y-2 shadow-sm">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-lg border border-emerald-300 shrink-0">
+                    {gameState === 'cleared' || mistakeCount >= 3 ? currentMission.targetIcon : '🎧'}
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[10px] font-bold text-amber-400">
+                      起點：{currentMission.startPos.name} · {currentMission.correctPath.length} 步
+                    </div>
+                    <div className="text-sm font-black text-white truncate">
+                      {gameState === 'cleared' || mistakeCount >= 3
+                        ? `目的地：${currentMission.target}`
+                        : '聆聽語音指示尋找目的地'}
+                    </div>
+                  </div>
                 </div>
-                <div className="min-w-0">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-[9px] font-bold px-1.5 py-0.2 rounded-md bg-emerald-950 text-emerald-300 border border-emerald-700">
-                      {currentMission.sourcePage || 'Unit 5 聽力導航考驗'}
-                    </span>
-                    <span className="text-[10px] font-bold text-amber-400">
-                      起點：{currentMission.startPos.name}（需走 {currentMission.correctPath.length} 步）
-                    </span>
-                  </div>
-                  <div className="text-sm sm:text-base font-black text-white flex items-center gap-1.5 mt-0.5">
-                    {gameState === 'cleared' || mistakeCount >= 3 ? (
-                      <span>🎯 目的地：【{currentMission.target}】</span>
-                    ) : (
-                      <span>🎯 目的地：請聆聽語音指示尋找（保密中）</span>
-                    )}
-                  </div>
-                  <div className="text-[10px] text-slate-400 font-medium">
-                    {gameState === 'cleared' || mistakeCount >= 3
-                      ? currentMission.targetDesc
-                      : '題幹不提供目的地名稱，請專心聆聽英語指路方向並觀察街道名牌！'}
-                  </div>
+
+                <div className="flex items-center gap-1.5 shrink-0">
+                  <button
+                    onClick={() => playPromptAudio(0.86)}
+                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-95 text-white font-black text-[11px] shadow-xs transition-all cursor-pointer"
+                  >
+                    <Volume2 className="w-3.5 h-3.5" />
+                    <span>{isAudioPlaying ? '播放中...' : hasListenedAudio ? '重聽語音' : '正常語速'}</span>
+                  </button>
+
+                  <button
+                    onClick={() => playPromptAudio(0.62)}
+                    title="以慢速清晰朗讀"
+                    className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white font-black text-[11px] shadow-xs transition-all cursor-pointer"
+                  >
+                    <span>🐢</span>
+                    <span>{isSlowPlaying ? '慢速中...' : '慢速'}</span>
+                  </button>
                 </div>
               </div>
 
-              <div className="flex items-center gap-1.5 shrink-0 self-end sm:self-center flex-wrap">
-                <button
-                  onClick={() => playPromptAudio(0.86)}
-                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 active:scale-95 text-white font-black text-[11px] shadow-xs transition-all cursor-pointer"
-                >
-                  <Volume2 className="w-3.5 h-3.5" />
-                  <span>{isAudioPlaying ? '播放中...' : '正常語速 🔊'}</span>
-                </button>
+              {/* Scaffolded Hint Bar (Stages 1 -> 2 -> 3) */}
+              {mistakeCount === 1 && (
+                <div className="p-2 rounded-xl bg-amber-950/60 border border-amber-500/60 space-y-1">
+                  <div className="text-[11px] font-black text-amber-300 flex items-center gap-1">
+                    <Lightbulb className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                    <span>提示 1 · 方向關鍵詞</span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {getDirectionKeywords(currentMission.audioPrompt).map((kw, i) => (
+                      <span
+                        key={i}
+                        className="px-2 py-0.5 rounded-lg bg-amber-900/90 border border-amber-400/70 text-amber-200 font-black text-[10px]"
+                      >
+                        {kw}
+                      </span>
+                    ))}
+                  </div>
+                </div>
+              )}
 
-                <button
-                  onClick={() => playPromptAudio(0.62)}
-                  title="以慢速清晰朗讀英語指路"
-                  className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white font-black text-[11px] shadow-xs transition-all cursor-pointer"
-                >
-                  <span>🐢</span>
-                  <span>{isSlowPlaying ? '慢速播放中...' : '慢速播放'}</span>
-                </button>
+              {mistakeCount === 2 && (
+                <div className="p-2 rounded-xl bg-orange-950/60 border border-orange-500/60 space-y-1">
+                  <div className="text-[11px] font-black text-orange-300 flex items-center gap-1">
+                    <Lightbulb className="w-3.5 h-3.5 text-orange-400 shrink-0" />
+                    <span>提示 2 · 前半句結構</span>
+                  </div>
+                  <p className="text-xs font-black text-amber-100">
+                    {getHalfSentenceHint(currentMission.audioPrompt)}
+                  </p>
+                  {currentMission.hint && (
+                    <p className="text-[10px] text-orange-200/90 font-medium">{currentMission.hint}</p>
+                  )}
+                </div>
+              )}
 
-                <button
-                  onClick={handleRandomizeCurrentStage}
-                  className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 border border-slate-600 shadow-2xs transition-transform active:scale-90 cursor-pointer"
-                  title="隨機換另一個考驗"
-                >
-                  <Shuffle className="w-3.5 h-3.5" />
-                </button>
-              </div>
+              {mistakeCount >= 3 && (
+                <div className="p-2.5 rounded-xl bg-rose-950/70 border border-rose-500/70 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-black text-rose-300">
+                    <span className="flex items-center gap-1">
+                      <Award className="w-3.5 h-3.5 text-rose-400" />
+                      <span>提示 3 · 完整指引</span>
+                    </span>
+                    <span className="px-2 py-0.5 rounded bg-emerald-500 text-slate-950 font-black text-[10px]">
+                      第 {currentStep + 1} 步：{DIR_INFO[currentMission.correctPath[currentStep]]?.zh || '直走'}
+                    </span>
+                  </div>
+                  <p className="text-xs font-black text-amber-300">"{currentMission.audioPrompt}"</p>
+                  <p className="text-[11px] font-medium text-slate-300">{currentMission.chinesePrompt}</p>
+                </div>
+              )}
             </div>
 
-            {/* 🎧 聽力先行與分段提示卡片 (Scaffolded Audio Prompt Card) */}
-            {mistakeCount === 0 ? (
-              <div className="p-3 rounded-2xl bg-gradient-to-r from-amber-950/60 via-slate-900 to-emerald-950/50 border-2 border-amber-500/50 shadow-md">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-9 h-9 rounded-xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-amber-300 shrink-0">
-                      <Volume2 className={`w-4 h-4 ${isAudioPlaying || isSlowPlaying ? 'animate-bounce text-amber-300' : 'text-amber-400'}`} />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        <span className="text-[11px] font-black text-amber-300">
-                          🎧 沉浸式英語聽力指路（文字與目的地皆已隱藏）
-                        </span>
-                        <span className="px-1.5 py-0.2 rounded bg-amber-900/80 text-amber-200 text-[9px] font-bold border border-amber-600/60">
-                          先聽後走
-                        </span>
-                      </div>
-                      <p className="text-[10px] text-slate-300 font-medium mt-0.5">
-                        請仔細聆聽語音中的街區數量、街道名稱與轉向，或點擊「慢速播放」逐字確認！
-                      </p>
-                    </div>
+            {/* Responsive 2-column grid on desktop: Map on left, Controls/Status on right */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+              {/* Interactive Street Map */}
+              <div className="lg:col-span-7 relative p-2.5 rounded-2xl bg-slate-950 border-2 border-slate-700/80 shadow-inner overflow-hidden">
+                {/* Map Header Bar with Traffic Light Signal */}
+                <div className="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-800/80 text-[10px]">
+                  <div className="flex items-center gap-1.5 text-slate-300 font-black">
+                    <MapPin className="w-3.5 h-3.5 text-emerald-400" />
+                    <span>街區地圖 · 第 {currentStep}/{currentMission.correctPath.length} 步</span>
                   </div>
-
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <button
-                      onClick={() => playPromptAudio(0.86)}
-                      className="flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 active:scale-95 text-slate-950 font-black text-xs shadow-md transition-all cursor-pointer"
-                    >
-                      <Volume2 className="w-3.5 h-3.5" />
-                      <span>{isAudioPlaying ? '播放中...' : '重聽語音 🔊'}</span>
-                    </button>
-                    <button
-                      onClick={() => playPromptAudio(0.62)}
-                      className="flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-95 text-white font-black text-xs shadow-md transition-all cursor-pointer"
-                    >
-                      <span>🐢</span>
-                      <span>{isSlowPlaying ? '慢速中...' : '慢速'}</span>
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ) : mistakeCount === 1 ? (
-              <div className="p-2.5 rounded-2xl bg-gradient-to-r from-amber-950/70 to-slate-900 border-2 border-amber-500/70 shadow-md space-y-1.5 animate-pulse-subtle">
-                <div className="flex items-center justify-between gap-1 flex-wrap">
-                  <div className="text-[11px] font-black text-amber-300 flex items-center gap-1.5">
-                    <Lightbulb className="w-4 h-4 text-amber-400 shrink-0" />
-                    <span>💡 階段 1 鷹架提示（核心動詞與介系詞已解鎖）：</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => playPromptAudio(0.86)}
-                      className="text-[10px] font-bold text-amber-300 hover:text-white flex items-center gap-1 cursor-pointer"
-                    >
-                      <Volume2 className="w-3 h-3" /> 正常語速
-                    </button>
-                    <button
-                      onClick={() => playPromptAudio(0.62)}
-                      className="text-[10px] font-bold text-sky-300 hover:text-white flex items-center gap-1 cursor-pointer"
-                    >
-                      🐢 慢速播放
-                    </button>
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-1.5 pt-0.5">
-                  {getDirectionKeywords(currentMission.audioPrompt).map((kw, i) => (
-                    <span
-                      key={i}
-                      className="px-2 py-0.5 rounded-lg bg-amber-900/90 border border-amber-400 text-amber-200 font-black text-[11px] shadow-2xs"
-                    >
-                      {kw}
-                    </span>
-                  ))}
-                </div>
-                <p className="text-[10px] text-slate-400 font-medium">
-                  提示：句子完整文字依然遮蔽中，請根據關鍵詞辨別走向，注意路口轉角！
-                </p>
-              </div>
-            ) : mistakeCount === 2 ? (
-              <div className="p-2.5 rounded-2xl bg-gradient-to-r from-orange-950/70 to-slate-900 border-2 border-orange-500/70 shadow-md space-y-1.5 animate-pulse-subtle">
-                <div className="flex items-center justify-between gap-1 flex-wrap">
-                  <div className="text-[11px] font-black text-orange-300 flex items-center gap-1.5">
-                    <Lightbulb className="w-4 h-4 text-orange-400 shrink-0" />
-                    <span>💡 階段 2 鷹架提示（前半句結構已解鎖）：</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => playPromptAudio(0.86)}
-                      className="text-[10px] font-bold text-orange-300 hover:text-white flex items-center gap-1 cursor-pointer"
-                    >
-                      <Volume2 className="w-3 h-3" /> 正常語速
-                    </button>
-                    <button
-                      onClick={() => playPromptAudio(0.62)}
-                      className="text-[10px] font-bold text-sky-300 hover:text-white flex items-center gap-1 cursor-pointer"
-                    >
-                      🐢 慢速播放
-                    </button>
-                  </div>
-                </div>
-                <p className="text-xs sm:text-sm font-black text-amber-100 tracking-wide">
-                  {getHalfSentenceHint(currentMission.audioPrompt)}
-                </p>
-                <p className="text-[10px] text-orange-200/90 font-medium">
-                  {currentMission.hint || '在十字路口注意路牌方向！'}
-                </p>
-              </div>
-            ) : (
-              <div className="p-3 rounded-2xl bg-gradient-to-r from-rose-950/80 via-slate-900 to-amber-950/80 border-2 border-rose-500 shadow-lg space-y-2">
-                <div className="flex items-center justify-between gap-1 flex-wrap">
-                  <div className="text-[11px] font-black text-rose-300 flex items-center gap-1.5">
-                    <Award className="w-4 h-4 text-rose-400 shrink-0" />
-                    <span>🎯 階段 3 答案解鎖（錯誤滿 3 次：完整句子與正確走法已公開）：</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <button
-                      onClick={() => playPromptAudio(0.86)}
-                      className="text-[10px] font-black text-rose-200 hover:text-white flex items-center gap-1 cursor-pointer"
-                    >
-                      <Volume2 className="w-3.5 h-3.5" /> 完整朗讀
-                    </button>
-                    <button
-                      onClick={() => playPromptAudio(0.62)}
-                      className="text-[10px] font-black text-sky-300 hover:text-white flex items-center gap-1 cursor-pointer"
-                    >
-                      🐢 慢速朗讀
-                    </button>
-                  </div>
-                </div>
-                <div className="p-2 rounded-xl bg-slate-900/90 border border-rose-500/40 space-y-1">
-                  <p className="text-xs sm:text-sm font-black text-amber-300 tracking-wide">
-                    "{currentMission.audioPrompt}"
-                  </p>
-                  <p className="text-[11px] font-bold text-slate-300">
-                    中文翻譯：{currentMission.chinesePrompt}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2 pt-0.5 text-xs font-black text-emerald-300">
-                  <span>👉 當前第 {currentStep + 1} 步正確方向：</span>
-                  <span className="px-2.5 py-0.5 rounded-lg bg-emerald-500 text-slate-950 font-black shadow-xs">
-                    【{DIR_INFO[currentMission.correctPath[currentStep]]?.zh || '直走'} ({currentMission.correctPath[currentStep]})】
-                  </span>
-                  <span className="text-[10px] text-slate-400 font-normal">（請點下方亮起的方向鍵）</span>
-                </div>
-              </div>
-            )}
-
-            {/* ========================================================= */}
-            {/* 🗺️ 精緻化實境街區 2D 互動地圖 (清晰路名路牌 + 細緻道路 + 完整地名) */}
-            {/* ========================================================= */}
-            <div className="relative p-2.5 rounded-2xl bg-slate-950 border-2 border-slate-700/80 shadow-inner overflow-hidden">
-              {/* Map Header Bar with Traffic Light Signal (out of map grid so zero overlap!) */}
-              <div className="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-800/80 text-[10px]">
-                <div className="flex items-center gap-1.5 text-slate-300 font-black">
-                  <MapPin className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Street Navigation Map（依路牌找路線）：</span>
-                </div>
 
                 {/* 🚦 Real-time Traffic Signal & Pedestrian Crossing Widget */}
                 <div className="px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700/80 shadow-sm flex items-center gap-2">
@@ -1048,7 +922,7 @@ export const ModuleTPR: React.FC<ModuleTPRProps> = ({ onCompleteMission, onClose
                       style={{ left: `${posX}%`, top: `${posY}%` }}
                       className="absolute -translate-x-1/2 -translate-y-1/2 z-20 pointer-events-none"
                     >
-                      <div className="w-2.5 h-2.5 rounded-full bg-emerald-400/80 border border-emerald-200 animate-ping" />
+                      <div className="w-2.5 h-2.5 rounded-full bg-emerald-400/90 border border-emerald-100 ring-2 ring-emerald-400/35" />
                     </div>
                   );
                 })}
@@ -1073,107 +947,53 @@ export const ModuleTPR: React.FC<ModuleTPRProps> = ({ onCompleteMission, onClose
                   );
                 })()}
               </div>
-
-              {/* GPS Live Status Line */}
-              <div className="mt-1.5 px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between text-[10px]">
-                <div className="flex items-center gap-1.5 text-slate-300 font-bold">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-                  <span>
-                    當前指令：第 <strong className="text-emerald-400">{currentStep}</strong> / {currentMission.correctPath.length} 步
-                  </span>
-                </div>
-                <div className="text-emerald-400 font-black">
-                  {gameState === 'cleared' || mistakeCount >= 3
-                    ? `目標：${currentMission.target}`
-                    : '🎯 目的地：請仔細聆聽語音指示'}
-                </div>
-              </div>
             </div>
 
-            {/* Pedagogical Hint */}
-            {showScaffoldHint && (
-              <div className="p-2.5 rounded-xl bg-sky-950/60 border border-sky-600/50 text-[11px] font-bold text-sky-200 flex items-start gap-1.5 shadow-sm">
-                <Lightbulb className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
-                <div>
-                  <span className="font-extrabold text-amber-300">課本引導提示：</span>
+            {/* Right Column on Desktop: Status, Feedback, and D-pad Controls */}
+            <div className="lg:col-span-5 space-y-2.5">
+              {/* Pedagogical Hint */}
+              {showScaffoldHint && currentMission.hint && (
+                <div className="p-2 rounded-xl bg-sky-950/60 border border-sky-600/50 text-[11px] font-bold text-sky-200 flex items-start gap-1.5">
+                  <Lightbulb className="w-3.5 h-3.5 text-amber-400 shrink-0 mt-0.5" />
                   <span>{currentMission.hint}</span>
                 </div>
-              </div>
-            )}
+              )}
 
-            {/* HUD Status Bar: Time, Stamina & Pedestrian Safety Signal */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-              <div className="p-2 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-between">
-                <span className="text-[11px] font-bold text-slate-400">剩餘時間</span>
-                <span
-                  className={`text-base font-black tabular-nums ${
-                    timeLeft <= 5 ? 'text-rose-500 animate-pulse' : 'text-emerald-400'
-                  }`}
-                >
-                  {timeLeft} 秒
-                </span>
-              </div>
-
-              <div className="p-2 rounded-xl bg-slate-800 border border-slate-700 flex flex-col justify-center gap-1">
-                <div className="flex items-center justify-between text-[10px]">
-                  <span className="font-bold text-slate-300 flex items-center gap-1">
-                    <Heart className="w-3.5 h-3.5 text-rose-500 fill-rose-500" />
-                    <span>體力值 (HP)</span>
-                  </span>
-                  <span className="font-mono font-black text-amber-300">
-                    {stamina} / 100
-                  </span>
-                </div>
-                <div className="w-full bg-slate-700 h-2.5 rounded-full overflow-hidden p-0.5 border border-slate-600">
-                  <div
-                    className={`h-full rounded-full transition-all duration-300 ${
-                      stamina <= 30
-                        ? 'bg-rose-500 animate-pulse'
-                        : stamina <= 60
-                        ? 'bg-amber-400'
-                        : 'bg-emerald-400'
+              {/* HUD Status Bar: Time & Stamina */}
+              <div className="grid grid-cols-2 gap-2">
+                <div className="p-2 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-between">
+                  <span className="text-[11px] font-bold text-slate-400">剩餘時間</span>
+                  <span
+                    className={`text-sm sm:text-base font-black tabular-nums ${
+                      timeLeft <= 5 ? 'text-rose-500 animate-pulse' : 'text-emerald-400'
                     }`}
-                    style={{ width: `${stamina}%` }}
-                  />
+                  >
+                    {timeLeft}s
+                  </span>
                 </div>
-              </div>
 
-              <div
-                className={`p-2 rounded-xl border flex items-center justify-between transition-colors ${
-                  trafficLight === 'GREEN'
-                    ? 'bg-emerald-950/70 border-emerald-500/70 text-emerald-300'
-                    : trafficLight === 'YELLOW'
-                    ? 'bg-amber-950/70 border-amber-500/70 text-amber-300'
-                    : 'bg-rose-950/70 border-rose-500/70 text-rose-300'
-                }`}
-              >
-                <div className="flex items-center gap-1.5">
-                  <div className="flex items-center gap-1 bg-slate-900 px-1 py-0.5 rounded border border-slate-700">
-                    <span
-                      className={`w-2 h-2 rounded-full ${
-                        trafficLight === 'RED' ? 'bg-rose-500 animate-ping' : 'bg-rose-950 opacity-40'
+                <div className="p-2 rounded-xl bg-slate-800 border border-slate-700 flex flex-col justify-center gap-1">
+                  <div className="flex items-center justify-between text-[10px]">
+                    <span className="font-bold text-slate-300 flex items-center gap-1">
+                      <Heart className="w-3 h-3 text-rose-500 fill-rose-500" />
+                      <span>體力</span>
+                    </span>
+                    <span className="font-mono font-black text-amber-300">{stamina}</span>
+                  </div>
+                  <div className="w-full bg-slate-700 h-2 rounded-full overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all duration-300 ${
+                        stamina <= 30
+                          ? 'bg-rose-500'
+                          : stamina <= 60
+                          ? 'bg-amber-400'
+                          : 'bg-emerald-400'
                       }`}
-                    />
-                    <span
-                      className={`w-2 h-2 rounded-full ${
-                        trafficLight === 'YELLOW' ? 'bg-amber-400 animate-ping' : 'bg-amber-950 opacity-40'
-                      }`}
-                    />
-                    <span
-                      className={`w-2 h-2 rounded-full ${
-                        trafficLight === 'GREEN' ? 'bg-emerald-400 animate-ping' : 'bg-emerald-950 opacity-40'
-                      }`}
+                      style={{ width: `${stamina}%` }}
                     />
                   </div>
-                  <span className="text-[11px] font-black">
-                    {trafficLight === 'GREEN' ? '🟢 行人綠燈' : trafficLight === 'YELLOW' ? '🟡 注意減速' : '🔴 紅燈請停'}
-                  </span>
                 </div>
-                <span className="text-xs font-mono font-black px-1.5 py-0.2 rounded bg-slate-900 border border-slate-700">
-                  {trafficCountdown}s
-                </span>
               </div>
-            </div>
 
             {/* Pedestrian Safety Toast & Action Feedback */}
             {safetyToast && (
@@ -1218,10 +1038,10 @@ export const ModuleTPR: React.FC<ModuleTPRProps> = ({ onCompleteMission, onClose
             {/* Gameplay Action Area: Virtual D-Pad / Interactive Arrows + 停看聽 */}
             {gameState === 'playing' ? (
               <div className="flex flex-col items-center justify-center pt-0.5 pb-1">
-                <div className="text-[10px] font-bold text-slate-400 mb-1.5">
-                  請依照英語指路點擊方向鍵（或使用鍵盤 W/A/S/D、方向鍵；空白鍵停看聽）：
+                <div className="text-[10px] font-bold text-slate-400 mb-1.5 text-center">
+                  方向鍵 / WASD · 空白鍵停看聽
                 </div>
-                <div className="grid grid-cols-3 gap-1.5 w-48 sm:w-56">
+                <div className="grid grid-cols-3 gap-1.5 w-48 sm:w-52">
                   <div />
                   {(() => {
                     const isAns = mistakeCount >= 3 && currentMission.correctPath[currentStep] === 'UP';
@@ -1236,7 +1056,7 @@ export const ModuleTPR: React.FC<ModuleTPRProps> = ({ onCompleteMission, onClose
                       >
                         <ArrowUp className="w-4 h-4" />
                         <span className="text-[8px] font-extrabold uppercase mt-0.5">
-                          {isAns ? '👉 正確直走' : '直走 UP'}
+                          {isAns ? '直走' : 'UP'}
                         </span>
                       </button>
                     );
@@ -1256,26 +1076,26 @@ export const ModuleTPR: React.FC<ModuleTPRProps> = ({ onCompleteMission, onClose
                       >
                         <ArrowLeft className="w-4 h-4" />
                         <span className="text-[8px] font-extrabold uppercase mt-0.5">
-                          {isAns ? '👉 正確左轉' : '左轉 LEFT'}
+                          {isAns ? '左轉' : 'LEFT'}
                         </span>
                       </button>
                     );
                   })()}
 
-                  {/* 👀 Center Button: 停看聽 (Look Left & Right) */}
+                  {/* 👀 Center Button: 停看聽 */}
                   <button
                     onClick={handleLookBothWays}
                     disabled={hasLookedBothWays}
                     className={`h-11 rounded-xl font-black flex flex-col items-center justify-center shadow-md border-2 transition-all cursor-pointer ${
                       hasLookedBothWays
-                        ? 'bg-emerald-950/90 border-emerald-400 text-emerald-300 shadow-emerald-500/20'
-                        : 'bg-gradient-to-b from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 active:scale-90 text-white border-amber-300 animate-pulse'
+                        ? 'bg-emerald-950/90 border-emerald-400 text-emerald-300'
+                        : 'bg-gradient-to-b from-amber-500 to-orange-600 hover:from-amber-400 hover:to-orange-500 active:scale-90 text-white border-amber-300'
                     }`}
-                    title="過馬路前落實停看聽（或按空白鍵）"
+                    title="過馬路前停看聽（空白鍵）"
                   >
                     <Eye className="w-4 h-4" />
-                    <span className="text-[7.5px] font-extrabold uppercase mt-0.5">
-                      {hasLookedBothWays ? '✅ 已停看' : '👀 停看聽'}
+                    <span className="text-[8px] font-extrabold mt-0.5">
+                      {hasLookedBothWays ? '已停看' : '停看聽'}
                     </span>
                   </button>
 
@@ -1292,7 +1112,7 @@ export const ModuleTPR: React.FC<ModuleTPRProps> = ({ onCompleteMission, onClose
                       >
                         <ArrowRight className="w-4 h-4" />
                         <span className="text-[8px] font-extrabold uppercase mt-0.5">
-                          {isAns ? '👉 正確右轉' : '右轉 RIGHT'}
+                          {isAns ? '右轉' : 'RIGHT'}
                         </span>
                       </button>
                     );
@@ -1312,7 +1132,7 @@ export const ModuleTPR: React.FC<ModuleTPRProps> = ({ onCompleteMission, onClose
                       >
                         <ArrowDown className="w-4 h-4" />
                         <span className="text-[8px] font-extrabold uppercase mt-0.5">
-                          {isAns ? '👉 正確後退' : '後退 DOWN'}
+                          {isAns ? '後退' : 'DOWN'}
                         </span>
                       </button>
                     );
@@ -1320,29 +1140,28 @@ export const ModuleTPR: React.FC<ModuleTPRProps> = ({ onCompleteMission, onClose
                   <div />
                 </div>
 
-                <div className="mt-2 text-center text-[10px] text-slate-400 font-medium">
-                  🚦 <strong className="text-amber-300">行人安全素養守則：</strong>
-                  <span>紅燈停、綠燈行，過馬路前請按【👀 停看聽】（空白鍵）！違規闖紅燈扣 30 HP！</span>
+                <div className="mt-1.5 text-center text-[10px] text-slate-400 font-medium">
+                  紅燈停、綠燈行 · 闖紅燈扣 30 體力
                 </div>
               </div>
             ) : gameState === 'ready' ? (
-              <div className="text-center py-3.5 space-y-2 bg-slate-800/60 rounded-2xl p-3.5 border border-slate-700">
+              <div className="text-center py-3.5 space-y-2.5 bg-slate-800/60 rounded-2xl p-3.5 border border-slate-700">
                 <p className="text-xs text-slate-300 font-medium">
-                  倫敦街道錯綜複雜且設有多個街口！請仔細聽英語語音（可選正常或慢速）並查看路牌，帶領角色安全走過街區找出隱藏的目的地！
+                  聽英語路名與轉向，安全走到目的地。
                 </p>
-                <div className="flex justify-center gap-2.5">
+                <div className="flex justify-center gap-2">
                   <button
                     onClick={startMission}
-                    className="px-7 py-2.5 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-400 hover:to-teal-400 active:scale-95 text-white font-black text-xs sm:text-sm shadow-md transition-all cursor-pointer"
+                    className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-400 hover:to-teal-400 active:scale-95 text-white font-black text-xs sm:text-sm shadow-md transition-all cursor-pointer"
                   >
-                    開始第 {round} 關街區導航 🚀
+                    開始第 {round} 關
                   </button>
                   <button
                     onClick={handleRandomizeCurrentStage}
-                    className="px-3.5 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-amber-400 font-bold text-xs border border-slate-600 flex items-center gap-1 cursor-pointer"
+                    className="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 active:scale-95 text-amber-400 font-bold text-xs border border-slate-600 flex items-center gap-1 cursor-pointer"
                   >
                     <Shuffle className="w-3.5 h-3.5" />
-                    <span>換一題</span>
+                    <span>換題</span>
                   </button>
                 </div>
               </div>
@@ -1351,227 +1170,171 @@ export const ModuleTPR: React.FC<ModuleTPRProps> = ({ onCompleteMission, onClose
                 /* ========================================================= */
                 /* 🏆 五道隨機題目全數完成！終極大結算卡片 */
                 /* ========================================================= */
-                <div className="text-center py-4 space-y-2.5 bg-gradient-to-b from-emerald-950/80 via-teal-950/80 to-slate-900 rounded-2xl p-4 border-2 border-amber-400 shadow-xl">
-                  <div className="inline-flex p-3 rounded-full bg-gradient-to-tr from-amber-400 to-orange-500 text-slate-950 shadow-lg animate-bounce">
-                    <Trophy className="w-8 h-8" />
+                <div className="text-center py-3.5 space-y-2 bg-gradient-to-b from-emerald-950/80 via-teal-950/80 to-slate-900 rounded-2xl p-3.5 border-2 border-amber-400 shadow-xl">
+                  <div className="inline-flex p-2.5 rounded-full bg-gradient-to-tr from-amber-400 to-orange-500 text-slate-950 shadow-lg">
+                    <Trophy className="w-6 h-6" />
                   </div>
-                  <h3 className="text-lg sm:text-xl font-black text-amber-300">
-                    🏆 恭喜！五道街頭實境導航考驗全數達成！
+                  <h3 className="text-base sm:text-lg font-black text-amber-300">
+                    五道導航挑戰全數通關
                   </h3>
-                  <p className="text-xs text-slate-200 max-w-md mx-auto">
-                    太厲害了！你已成功指引 5 位市民與旅客抵達目的地，倫敦街道路牌與方向動詞已完全熟練！
-                  </p>
-                  <div className="flex justify-center items-center gap-5 py-1.5 bg-slate-900/80 rounded-xl max-w-sm mx-auto border border-emerald-500/40">
-                    <span className="flex items-center gap-1 font-black text-amber-400 text-sm">
-                      <Coins className="w-4 h-4 fill-amber-400" /> +450 建設金幣
+                  <div className="flex justify-center items-center gap-4 py-1.5 bg-slate-900/80 rounded-xl border border-emerald-500/40 text-xs">
+                    <span className="flex items-center gap-1 font-black text-amber-400">
+                      <Coins className="w-3.5 h-3.5 fill-amber-400" /> +450 金幣
                     </span>
-                    <span className="font-black text-emerald-400 text-sm">
-                      +175 島嶼繁榮度
+                    <span className="font-black text-emerald-400">+175 繁榮度</span>
+                  </div>
+
+                  {/* Pedestrian Safety Summary */}
+                  <div className="p-2 rounded-xl bg-slate-900/90 border border-emerald-500/40 text-left flex items-center justify-between text-[10px] text-slate-300">
+                    <span className="font-bold text-emerald-300 flex items-center gap-1">
+                      <ShieldCheck className="w-3.5 h-3.5" /> 安全指標
+                    </span>
+                    <span>
+                      闖紅燈 <strong className={safetyViolations > 0 ? 'text-rose-400' : 'text-emerald-400'}>{safetyViolations}</strong> 次 · 綠燈加分 <strong className="text-emerald-400">+{safetyBonusCount}</strong>
                     </span>
                   </div>
 
-                  {/* 🏅 行人交通安全素養認證 (Pedestrian Safety Literacy Certificate) */}
-                  <div className="p-2.5 rounded-xl bg-slate-900/90 border border-emerald-500/50 max-w-sm mx-auto text-left space-y-1 shadow-sm">
-                    <div className="flex items-center gap-1.5 text-xs font-black text-emerald-300">
-                      <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                      <span>🏅 行人交通安全素養認證：合格通過！</span>
-                    </div>
-                    <div className="text-[10px] text-slate-300 flex items-center justify-between">
-                      <span>
-                        違規闖紅燈：<strong className={`font-bold ${safetyViolations > 0 ? 'text-rose-400' : 'text-emerald-400'}`}>{safetyViolations} 次</strong>
-                      </span>
-                      <span>
-                        安全通行獎勵：<strong className="text-emerald-400 font-bold">+{safetyBonusCount} 次</strong>
-                      </span>
-                    </div>
-                    <p className="text-[9px] text-slate-400">
-                      遵守號誌「紅燈停、綠燈行」，過馬路落實「停看聽」，獲頒安全城市模範行人素養認證！
-                    </p>
-                  </div>
-
-                  {/* 📚 答對完整句子與課本句型解析卡片 (Full Sentence & Direction Breakdown) */}
-                  <div className="p-3 rounded-2xl bg-slate-900/90 border border-emerald-500/50 max-w-sm mx-auto text-left space-y-1.5 shadow-sm">
+                  {/* Full Sentence Review */}
+                  <div className="p-2.5 rounded-xl bg-slate-900/90 border border-emerald-500/40 text-left space-y-1.5">
                     <div className="flex items-center justify-between gap-1">
-                      <div className="flex items-center gap-1.5 text-xs font-black text-emerald-300">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                        <span>🎉 答對解鎖：完整指路英語句子與解析</span>
-                      </div>
+                      <span className="text-[11px] font-black text-emerald-300 flex items-center gap-1">
+                        <CheckCircle2 className="w-3.5 h-3.5" /> 完整指路句型
+                      </span>
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => playPromptAudio(0.86)}
                           className="text-[10px] font-bold text-amber-300 hover:text-white flex items-center gap-1 cursor-pointer"
                         >
-                          <Volume2 className="w-3.5 h-3.5" /> 朗讀複習 🔊
+                          <Volume2 className="w-3 h-3" /> 朗讀
                         </button>
                         <button
                           onClick={() => playPromptAudio(0.62)}
-                          className="text-[10px] font-bold text-sky-300 hover:text-white flex items-center gap-1 cursor-pointer"
+                          className="text-[10px] font-bold text-sky-300 hover:text-white cursor-pointer"
                         >
                           🐢 慢速
                         </button>
                       </div>
                     </div>
-                    <div className="p-2 rounded-xl bg-slate-950/80 border border-emerald-500/30 space-y-1">
-                      <div className="text-xs sm:text-sm font-black text-amber-200">
-                        "{currentMission.audioPrompt}"
-                      </div>
-                      <div className="text-[10.5px] font-medium text-slate-300">
-                        中文含義：{currentMission.chinesePrompt}
-                      </div>
-                    </div>
-                    <div className="text-[10px] text-slate-300 space-y-0.5 pt-0.5">
-                      <div>
-                        🚩 <strong className="text-emerald-400">完整走向步數：</strong>
-                        <span>{currentMission.correctPath.map(p => DIR_INFO[p].zh).join(' ➡️ ')}</span>
-                      </div>
-                      <div>
-                        🧭 <strong className="text-emerald-400">課本重點解析：</strong>
-                        <span>{currentMission.targetDesc || '從起點出發，依序轉向並在轉角抵達目的地！'}</span>
-                      </div>
+                    <div className="text-xs font-black text-amber-200">"{currentMission.audioPrompt}"</div>
+                    <div className="text-[10px] text-slate-300">{currentMission.chinesePrompt}</div>
+                    <div className="text-[10px] text-emerald-300 pt-0.5">
+                      路線：{currentMission.correctPath.map(p => DIR_INFO[p].zh).join(' → ')}
                     </div>
                   </div>
 
-                  <div className="flex justify-center gap-2.5 pt-1 flex-wrap">
+                  <div className="flex justify-center gap-2 pt-1 flex-wrap">
                     <button
                       onClick={handleFinishAllFive}
-                      className="px-6 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-400 hover:to-teal-400 text-white font-black text-xs shadow-lg transition-transform active:scale-95 cursor-pointer"
+                      className="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 via-teal-500 to-cyan-500 hover:from-emerald-400 hover:to-teal-400 text-white font-black text-xs shadow-md transition-transform active:scale-95 cursor-pointer"
                     >
-                      領取全部獎勵並返回島嶼建設 🏝️
+                      領取獎勵返回
                     </button>
                     <button
                       onClick={handleRestartFiveRounds}
-                      className="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs border border-slate-600 flex items-center gap-1 cursor-pointer"
+                      className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs border border-slate-600 flex items-center gap-1 cursor-pointer"
                     >
-                      <RotateCcw className="w-3.5 h-3.5" /> 再挑戰新一輪 5 題 🔁
+                      <RotateCcw className="w-3.5 h-3.5" /> 再挑戰 5 題
                     </button>
                   </div>
                 </div>
               ) : (
-                /* 單題通關卡片 (第 1~4 題) */
-                <div className="text-center py-3.5 space-y-2 bg-emerald-950/60 rounded-2xl p-4 border-2 border-emerald-500">
-                  <div className="inline-flex p-2 rounded-full bg-emerald-500 text-white shadow-md">
-                    <Award className="w-6 h-6" />
+                /* Single Round Cleared (1~4) */
+                <div className="text-center py-3 space-y-2 bg-emerald-950/60 rounded-2xl p-3.5 border-2 border-emerald-500">
+                  <div className="inline-flex p-1.5 rounded-full bg-emerald-500 text-white">
+                    <Award className="w-5 h-5" />
                   </div>
-                  <h3 className="text-base sm:text-lg font-black text-emerald-300">
-                    🎉 第 {round}/5 題通關！成功抵達【{currentMission.targetChinese}】
+                  <h3 className="text-sm sm:text-base font-black text-emerald-300">
+                    第 {round}/5 題通關 · {currentMission.targetChinese}
                   </h3>
-                  <p className="text-xs text-slate-300">
-                    方向指引非常精確！還需要完成 <span className="font-black text-amber-300">{TOTAL_STAGES - round}</span> 道題目即可達成完整救援！
-                  </p>
-                  <div className="flex justify-center items-center gap-4 py-0.5">
-                    <span className="flex items-center gap-1 font-black text-amber-400 text-xs">
-                      <Coins className="w-3.5 h-3.5 fill-amber-400" /> 目前累計 +{round * 90} 金幣
+                  <div className="flex justify-center items-center gap-4 text-xs">
+                    <span className="flex items-center gap-1 font-black text-amber-400">
+                      <Coins className="w-3.5 h-3.5 fill-amber-400" /> +{round * 90}
                     </span>
-                    <span className="font-black text-emerald-400 text-xs">
-                      +{round * 35} 繁榮度
-                    </span>
+                    <span className="font-black text-emerald-400">+{round * 35} 繁榮度</span>
                   </div>
 
-                  {/* 📚 單題答對完整句子與課本句型解析卡片 */}
-                  <div className="p-3 rounded-2xl bg-slate-900/90 border border-emerald-500/50 max-w-sm mx-auto text-left space-y-1.5 shadow-sm">
+                  <div className="p-2.5 rounded-xl bg-slate-900/90 border border-emerald-500/40 text-left space-y-1">
                     <div className="flex items-center justify-between gap-1">
-                      <div className="flex items-center gap-1.5 text-xs font-black text-emerald-300">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                        <span>🎉 答對解鎖：完整指路英語句子與解析</span>
-                      </div>
+                      <span className="text-[11px] font-black text-emerald-300 flex items-center gap-1">
+                        <CheckCircle2 className="w-3.5 h-3.5" /> 完整指路句型
+                      </span>
                       <div className="flex items-center gap-2">
                         <button
                           onClick={() => playPromptAudio(0.86)}
                           className="text-[10px] font-bold text-amber-300 hover:text-white flex items-center gap-1 cursor-pointer"
                         >
-                          <Volume2 className="w-3.5 h-3.5" /> 朗讀複習 🔊
+                          <Volume2 className="w-3 h-3" /> 朗讀
                         </button>
                         <button
                           onClick={() => playPromptAudio(0.62)}
-                          className="text-[10px] font-bold text-sky-300 hover:text-white flex items-center gap-1 cursor-pointer"
+                          className="text-[10px] font-bold text-sky-300 hover:text-white cursor-pointer"
                         >
                           🐢 慢速
                         </button>
                       </div>
                     </div>
-                    <div className="p-2 rounded-xl bg-slate-950/80 border border-emerald-500/30 space-y-1">
-                      <div className="text-xs sm:text-sm font-black text-amber-200">
-                        "{currentMission.audioPrompt}"
-                      </div>
-                      <div className="text-[10.5px] font-medium text-slate-300">
-                        中文含義：{currentMission.chinesePrompt}
-                      </div>
-                    </div>
-                    <div className="text-[10px] text-slate-300 space-y-0.5 pt-0.5">
-                      <div>
-                        🚩 <strong className="text-emerald-400">完整走向步數：</strong>
-                        <span>{currentMission.correctPath.map(p => DIR_INFO[p].zh).join(' ➡️ ')}</span>
-                      </div>
-                      <div>
-                        🧭 <strong className="text-emerald-400">課本重點解析：</strong>
-                        <span>{currentMission.targetDesc || '從起點出發，依序轉向並在轉角抵達目的地！'}</span>
-                      </div>
+                    <div className="text-xs font-black text-amber-200">"{currentMission.audioPrompt}"</div>
+                    <div className="text-[10px] text-slate-300">{currentMission.chinesePrompt}</div>
+                    <div className="text-[10px] text-emerald-300">
+                      路線：{currentMission.correctPath.map(p => DIR_INFO[p].zh).join(' → ')}
                     </div>
                   </div>
-                  <div className="flex justify-center gap-2 pt-1 flex-wrap">
+                  <div className="flex justify-center gap-2 pt-0.5 flex-wrap">
                     <button
                       onClick={startMission}
                       className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold text-xs flex items-center gap-1 border border-slate-600 cursor-pointer"
                     >
-                      <RotateCcw className="w-3.5 h-3.5" /> 重新走一次本題
+                      <RotateCcw className="w-3 h-3" /> 重走一次
                     </button>
                     <button
                       onClick={handleProceedNextRound}
-                      className="px-5 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-black text-xs shadow-md flex items-center gap-1.5 cursor-pointer"
+                      className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-white font-black text-xs shadow-md cursor-pointer"
                     >
-                      <span>前進第 {round + 1} 關隨機考驗 ({round + 1}/5) ➡️</span>
+                      下一關 ({round + 1}/5) →
                     </button>
                   </div>
                 </div>
               )
             ) : (
               <div className="text-center py-3 space-y-2 bg-rose-950/50 rounded-2xl p-3.5 border-2 border-rose-600">
-                <h3 className="text-sm sm:text-base font-black text-rose-300">差一點點！方向走偏了</h3>
-                <p className="text-xs text-slate-300">
-                  別灰心！看看上方的街道名牌與提示，再挑戰一次！
-                </p>
+                <h3 className="text-sm font-black text-rose-300">方向走偏了，再試一次</h3>
                 <div className="flex justify-center gap-2">
                   <button
                     onClick={startMission}
                     className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-black text-xs shadow-md cursor-pointer"
                   >
-                    重新挑戰 🔁
+                    重新挑戰
                   </button>
                   <button
                     onClick={handleRandomizeCurrentStage}
                     className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 font-bold text-xs border border-slate-600 flex items-center gap-1 cursor-pointer"
                   >
                     <Shuffle className="w-3.5 h-3.5" />
-                    <span>換別題</span>
+                    <span>換題</span>
                   </button>
                 </div>
               </div>
             )}
+            </div>
+            </div>
           </div>
         )}
 
         {/* ========================================================= */}
-        {/* 📋 TAB 2: 課本實境情境救援題庫 (Textbook Scenario Rescue) */}
+        {/* TAB 2: Textbook Scenario Rescue Quiz */}
         {/* ========================================================= */}
         {activeTab === 'textbook_quiz' && (
           <div className="p-3 sm:p-4 flex-1 overflow-y-auto space-y-2.5">
             {/* Question Info Bar */}
             <div className="p-2.5 rounded-xl bg-slate-800/90 border border-amber-500/40 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 shadow-sm">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-lg shadow-xs border border-indigo-300 shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-lg border border-indigo-300 shrink-0">
                   {currentQuiz.characterAvatar}
                 </div>
                 <div>
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-md bg-amber-950 text-amber-300 border border-amber-700">
-                      {currentQuiz.badge}
-                    </span>
-                    <span className="text-[10px] font-bold px-1.5 py-0.2 rounded-md bg-indigo-950 text-indigo-300 border border-indigo-700">
-                      {currentQuiz.sourcePage}
-                    </span>
-                  </div>
-                  <div className="text-[11px] font-bold text-slate-300 mt-0.5">
-                    求援者：<span className="text-white font-extrabold">{currentQuiz.character}</span>
+                  <div className="text-xs font-extrabold text-white">{currentQuiz.character}</div>
+                  <div className="text-[10px] font-bold text-amber-300">
+                    {currentQuiz.badge} · {currentQuiz.sourcePage}
                   </div>
                 </div>
               </div>
@@ -1579,10 +1342,10 @@ export const ModuleTPR: React.FC<ModuleTPRProps> = ({ onCompleteMission, onClose
               <div className="flex items-center gap-1.5 shrink-0 flex-wrap">
                 <button
                   onClick={() => playQuizAudio(0.86)}
-                  className="flex items-center gap-1 px-2 py-1 rounded-lg bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-400 hover:to-purple-400 active:scale-95 text-white font-black text-[11px] shadow-xs transition-all cursor-pointer"
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-400 hover:to-purple-400 active:scale-95 text-white font-black text-[11px] shadow-xs transition-all cursor-pointer"
                 >
                   <Volume2 className="w-3 h-3" />
-                  <span>美式朗讀 🔊</span>
+                  <span>朗讀</span>
                 </button>
 
                 <button
@@ -1596,7 +1359,6 @@ export const ModuleTPR: React.FC<ModuleTPRProps> = ({ onCompleteMission, onClose
                 <button
                   onClick={handleRandomizeQuizQuestion}
                   className="flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-[11px] shadow-xs transition-transform active:scale-95 cursor-pointer"
-                  title="隨機換一題"
                 >
                   <Shuffle className="w-3 h-3" />
                   <span>換題</span>
@@ -1604,36 +1366,20 @@ export const ModuleTPR: React.FC<ModuleTPRProps> = ({ onCompleteMission, onClose
               </div>
             </div>
 
-            {/* Situation Card */}
-            <div className="p-2.5 rounded-xl bg-slate-950 border border-slate-800 space-y-0.5">
-              <div className="text-[10px] font-black uppercase tracking-wider text-slate-400 flex items-center gap-1">
-                <HelpCircle className="w-3 h-3 text-amber-400" />
-                <span>街頭求援情境描述（Situation Briefing）：</span>
+            {/* Situation + Question Card */}
+            <div className="p-3 rounded-xl bg-slate-950 border border-slate-800 space-y-2">
+              <div className="space-y-0.5">
+                <p className="text-xs font-bold text-slate-200">"{currentQuiz.situation}"</p>
+                <p className="text-[11px] text-slate-400">{currentQuiz.situationChinese}</p>
               </div>
-              <p className="text-xs font-bold text-slate-100">
-                "{currentQuiz.situation}"
-              </p>
-              <p className="text-[11px] text-slate-400 font-medium">
-                {currentQuiz.situationChinese}
-              </p>
-            </div>
-
-            {/* Question Prompt */}
-            <div className="p-2.5 rounded-xl bg-amber-950/30 border border-amber-500/40 space-y-0.5">
-              <div className="text-[10px] font-black uppercase text-amber-300">救援考驗題目（Question）：</div>
-              <div className="text-sm font-black text-amber-100">
-                {currentQuiz.question}
-              </div>
-              <div className="text-[11px] font-bold text-slate-300">
-                {currentQuiz.questionChinese}
+              <div className="pt-2 border-t border-slate-800 space-y-0.5">
+                <div className="text-sm font-black text-amber-200">{currentQuiz.question}</div>
+                <div className="text-[11px] font-bold text-slate-300">{currentQuiz.questionChinese}</div>
               </div>
             </div>
 
             {/* Options List */}
-            <div className="space-y-1.5">
-              <div className="text-[10px] font-black uppercase tracking-wider text-slate-400">
-                請點選正確的指路 / 交通答案：
-              </div>
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-1.5">
               {currentQuiz.options.map((opt, idx) => {
                 const isSelected = selectedQuizOption === idx;
                 const isCorrectOption = idx === currentQuiz.correctIndex;
@@ -1662,26 +1408,20 @@ export const ModuleTPR: React.FC<ModuleTPRProps> = ({ onCompleteMission, onClose
                         <span className="w-5 h-5 rounded-md bg-white/10 flex items-center justify-center font-mono font-black text-xs shrink-0">
                           {String.fromCharCode(65 + idx)}
                         </span>
-                        <span className="font-extrabold text-xs sm:text-sm">
-                          {opt.text}
-                        </span>
+                        <span className="font-extrabold text-xs sm:text-sm">{opt.text}</span>
                       </div>
                       {isQuizSubmitted && isCorrectOption && (
                         <span className="px-1.5 py-0.2 rounded bg-emerald-500 text-white font-black text-[10px] shrink-0">
-                          ✓ 正確答案
+                          ✓
                         </span>
                       )}
                       {isQuizSubmitted && isSelected && !isCorrectOption && (
                         <span className="px-1.5 py-0.2 rounded bg-rose-500 text-white font-black text-[10px] shrink-0">
-                          ✕ 答錯
+                          ✕
                         </span>
                       )}
                     </div>
-                    {opt.chinese && (
-                      <div className="text-[11px] text-slate-400 pl-7">
-                        {opt.chinese}
-                      </div>
-                    )}
+                    {opt.chinese && <div className="text-[11px] text-slate-400 pl-7">{opt.chinese}</div>}
                   </button>
                 );
               })}
@@ -1690,37 +1430,37 @@ export const ModuleTPR: React.FC<ModuleTPRProps> = ({ onCompleteMission, onClose
             {/* Explanation & Feedback Card */}
             {isQuizSubmitted && (
               <div
-                className={`p-3.5 rounded-2xl border-2 space-y-1.5 animate-bounce-slight ${
+                className={`p-3 rounded-2xl border-2 space-y-1.5 ${
                   selectedQuizOption === currentQuiz.correctIndex
                     ? 'bg-emerald-950/60 border-emerald-500 text-emerald-100'
                     : 'bg-rose-950/60 border-rose-500 text-rose-100'
                 }`}
               >
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <div className="font-black text-xs sm:text-sm flex items-center gap-1.5">
                     {selectedQuizOption === currentQuiz.correctIndex ? (
                       <>
                         <Sparkles className="w-4 h-4 text-emerald-400" />
-                        <span className="text-emerald-300">太棒了！救援成功！+85 金幣，+30 繁榮度！</span>
+                        <span className="text-emerald-300">答對了 · +85 金幣 +30 繁榮度</span>
                       </>
                     ) : (
                       <>
                         <AlertCircle className="w-4 h-4 text-rose-400" />
-                        <span className="text-rose-300">差一點點！仔細研讀課文詳解：</span>
+                        <span className="text-rose-300">再確認一下重點解析</span>
                       </>
                     )}
                   </div>
-                  <span className="text-[10px] px-2 py-0.5 rounded-md bg-white/20 font-mono font-bold">
-                    出處：{currentQuiz.sourcePage}
+                  <span className="text-[10px] px-2 py-0.5 rounded-md bg-white/15 font-mono font-bold">
+                    {currentQuiz.sourcePage}
                   </span>
                 </div>
 
                 <div className="text-xs text-slate-200 font-semibold leading-relaxed">
-                  💡 <strong>課本詳解：</strong>{currentQuiz.explanation}
+                  {currentQuiz.explanation}
                 </div>
 
                 <div className="text-[11px] text-amber-300 font-extrabold pt-1 border-t border-white/10">
-                  📌 <strong>文法金律：</strong>{currentQuiz.keyRule}
+                  重點：{currentQuiz.keyRule}
                 </div>
 
                 <div className="flex justify-end pt-1">
@@ -1729,7 +1469,7 @@ export const ModuleTPR: React.FC<ModuleTPRProps> = ({ onCompleteMission, onClose
                     className="px-4 py-1.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 text-slate-950 font-black text-xs shadow-sm flex items-center gap-1 active:scale-95 cursor-pointer"
                   >
                     <Shuffle className="w-3.5 h-3.5" />
-                    <span>隨機下一題救援題 ➡️</span>
+                    <span>下一題 →</span>
                   </button>
                 </div>
               </div>

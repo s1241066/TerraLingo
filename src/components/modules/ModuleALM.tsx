@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { generateRandomTransitDrill, TransitDrill } from '../../data/unit5Data';
 import { soundEngine } from '../../audio/soundEngine';
 import confetti from 'canvas-confetti';
-import { Volume2, Zap, Coins, CheckCircle2, XCircle, RotateCcw, Award, Lightbulb, Truck, ArrowRight } from 'lucide-react';
+import { Volume2, Zap, Coins, CheckCircle2, XCircle, RotateCcw, Award, Truck, ArrowRight } from 'lucide-react';
 
 interface ModuleALMProps {
   onCompleteShift: (coins: number, prosperity: number) => void;
@@ -135,23 +135,13 @@ export const ModuleALM: React.FC<ModuleALMProps> = ({ onCompleteShift, onClose, 
   const progressPercent = Math.min(100, Math.round((correctSteps / drills.length) * 100));
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/45">
-      <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border-2 border-amber-400 overflow-hidden flex flex-col max-h-[80vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/50">
+      <div className="relative w-full max-w-lg lg:max-w-xl bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border-2 border-amber-400 overflow-hidden flex flex-col max-h-[88vh]">
         {/* Header */}
         <div className="px-4 py-2.5 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="p-1.5 bg-white/20 rounded-xl shrink-0">
-              <Truck className="w-4 h-4 sm:w-5 sm:h-5" />
-            </div>
-            <div className="min-w-0">
-              <div className="text-[10px] uppercase tracking-wider font-black text-amber-100 flex items-center gap-1.5 flex-wrap">
-                <span>市中心快遞員日常</span>
-                <span className="bg-amber-700/60 text-[10px] px-1.5 py-0.5 rounded-full">
-                  難度：{adaptiveLevel === 'easy' ? '雙選引導' : '多重挑戰'}
-                </span>
-              </div>
-              <h2 className="text-base sm:text-lg font-black leading-tight">快捷快遞換乘任務</h2>
-            </div>
+            <Truck className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+            <h2 className="text-base sm:text-lg font-black leading-tight truncate">快遞換乘</h2>
           </div>
           <button
             onClick={() => {
@@ -199,12 +189,9 @@ export const ModuleALM: React.FC<ModuleALMProps> = ({ onCompleteShift, onClose, 
               {/* Cute Step-by-Step Character Journey to Destination */}
               <div className="p-3 rounded-xl bg-gradient-to-r from-amber-50 via-orange-50 to-emerald-50 dark:from-slate-800 dark:via-slate-800 dark:to-slate-800 border border-amber-200 dark:border-amber-800/80 shadow-xs space-y-1.5">
                 <div className="flex items-center justify-between text-xs font-extrabold">
-                  <span className="text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
-                    <span>🐾</span>
-                    <span>答對向前走！小快遞一步步前往目的地</span>
-                  </span>
+                  <span className="text-amber-800 dark:text-amber-300">前進路線</span>
                   <span className="text-emerald-700 dark:text-emerald-300">
-                    已前進 {correctSteps} / {drills.length} 步
+                    {correctSteps} / {drills.length} 步
                   </span>
                 </div>
 
@@ -270,13 +257,13 @@ export const ModuleALM: React.FC<ModuleALMProps> = ({ onCompleteShift, onClose, 
               {/* Order Ticket & Question */}
               <div className="p-3.5 rounded-xl bg-gradient-to-br from-slate-50 to-amber-50/60 dark:from-slate-800 dark:to-slate-850 border border-amber-300 dark:border-amber-700 space-y-2 shadow-sm">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[11px] font-black uppercase px-2 py-0.5 rounded-full bg-amber-200 dark:bg-amber-900/80 text-amber-800 dark:text-amber-200">
-                    🎫 派遣任務句型轉換
+                  <span className="text-[11px] font-black px-2 py-0.5 rounded-md bg-amber-200 dark:bg-amber-900/80 text-amber-800 dark:text-amber-200">
+                    句型轉換
                   </span>
                   <div className="flex items-center gap-1">
                     <button
                       onClick={() => speakSentence(currentDrill.question, 0.86)}
-                      title="美式正常語速朗讀"
+                      title="正常語速"
                       className="px-2 py-1 rounded-lg bg-white dark:bg-slate-700 hover:bg-amber-100 text-amber-700 dark:text-amber-300 font-bold text-[11px] shadow-xs transition-colors cursor-pointer flex items-center gap-1"
                     >
                       <Volume2 className="w-3.5 h-3.5" />
@@ -304,12 +291,11 @@ export const ModuleALM: React.FC<ModuleALMProps> = ({ onCompleteShift, onClose, 
 
                 {/* Match clue */}
                 <div className="pt-2 border-t border-amber-200/60 dark:border-amber-700/60 flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-bold text-slate-500 dark:text-slate-400">已知搭乘方式：</span>
-                  <span className="px-3 py-1 rounded-lg bg-amber-500 text-white font-black text-xs sm:text-sm shadow-xs">
+                  <span className="px-2.5 py-0.5 rounded-lg bg-amber-500 text-white font-black text-xs sm:text-sm shadow-xs">
                     {currentDrill.givenPhrase}
                   </span>
                   <span className="text-xs font-bold text-amber-700 dark:text-amber-300">
-                    ➔ 請將介系詞片語換成對應的【動詞片語】：
+                    ➔ 換成對應動詞片語：
                   </span>
                 </div>
               </div>
@@ -363,19 +349,19 @@ export const ModuleALM: React.FC<ModuleALMProps> = ({ onCompleteShift, onClose, 
 
                   let cardStyle =
                     'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-amber-400 hover:bg-amber-50 dark:hover:bg-slate-700 active:scale-95 cursor-pointer';
-                  let badgeText = '配對';
-                  let badgeStyle = 'bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300';
+                  let badgeText = '';
+                  let badgeStyle = '';
 
                   if (isAnswered) {
                     if (isRightAnswer) {
                       cardStyle =
                         'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 ring-2 ring-emerald-400/40 cursor-default';
-                      badgeText = '✓ 正確答案';
+                      badgeText = '✓ 正確';
                       badgeStyle = 'bg-emerald-500 text-white';
                     } else if (isChosen) {
                       cardStyle =
                         'bg-rose-50 dark:bg-rose-950/60 border-rose-500 ring-2 ring-rose-400/40 cursor-default';
-                      badgeText = '✕ 你選的';
+                      badgeText = '✕';
                       badgeStyle = 'bg-rose-500 text-white';
                     } else {
                       cardStyle = 'bg-slate-50 dark:bg-slate-800/50 border-slate-200 dark:border-slate-700 opacity-55 cursor-default';
@@ -390,20 +376,14 @@ export const ModuleALM: React.FC<ModuleALMProps> = ({ onCompleteShift, onClose, 
                       className={`p-3 rounded-xl border-2 text-left font-black text-sm text-slate-800 dark:text-white shadow-xs transition-all flex items-center justify-between ${cardStyle}`}
                     >
                       <span>{opt}</span>
-                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md shrink-0 ${badgeStyle}`}>
-                        {badgeText}
-                      </span>
+                      {badgeText && (
+                        <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md shrink-0 ${badgeStyle}`}>
+                          {badgeText}
+                        </span>
+                      )}
                     </button>
                   );
                 })}
-              </div>
-
-              {/* Helper tip */}
-              <div className="p-3 rounded-xl bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800 text-xs text-sky-800 dark:text-sky-200 flex items-center gap-2">
-                <Lightbulb className="w-4 h-4 text-amber-500 shrink-0" />
-                <span>
-                  口訣：by + 交通工具（如 by bus, by taxi）↔ 動詞片語（如 took a bus, took a taxi）！
-                </span>
               </div>
             </>
           ) : (

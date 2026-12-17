@@ -404,12 +404,12 @@ export const ModuleCLT: React.FC<ModuleCLTProps> = ({ onUnlockReward, onClose })
   const isLastTurnOfScenario = turnIndex === currentScenario.turns.length - 1;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/45">
-      <div className="relative w-full max-w-lg bg-slate-900 rounded-2xl shadow-2xl border-2 border-sky-400 overflow-hidden flex flex-col max-h-[82vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/50">
+      <div className="relative w-full max-w-lg lg:max-w-xl bg-slate-900 rounded-2xl shadow-2xl border-2 border-sky-400 overflow-hidden flex flex-col max-h-[88vh]">
         {/* Compact Header */}
         <div className="px-4 py-2.5 bg-gradient-to-r from-sky-600 to-indigo-600 text-white flex items-center justify-between shadow-md gap-2">
           <div className="flex items-center gap-2 min-w-0 flex-wrap">
-            <h2 className="text-base sm:text-lg font-black truncate">街頭禮貌問路</h2>
+            <h2 className="text-base sm:text-lg font-black truncate">禮貌問路</h2>
             {!isAllCompleted && (
               <span className="px-2 py-0.5 rounded-full bg-black/25 text-[10px] font-extrabold shrink-0">
                 情境 {scenarioIndex + 1}/{CLT_SCENARIOS.length} · 第 {turnIndex + 1}/{currentScenario.turns.length} 輪
@@ -489,10 +489,10 @@ export const ModuleCLT: React.FC<ModuleCLTProps> = ({ onUnlockReward, onClose })
                   </p>
                 </div>
               ) : (
-                <div className="p-3.5 rounded-2xl bg-sky-950/60 border border-sky-500/40 flex items-center justify-between gap-2">
+                <div className="p-3 rounded-2xl bg-sky-950/60 border border-sky-500/40 flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2 text-sky-200 text-sm font-black">
                     <MessageSquare className="w-4 h-4 text-sky-400" />
-                    <span>已完成對話回顧（Dialogue Review）</span>
+                    <span>對話回顧</span>
                   </div>
                   <button
                     onClick={() => setShowReviewPanel(false)}
@@ -508,9 +508,9 @@ export const ModuleCLT: React.FC<ModuleCLTProps> = ({ onUnlockReward, onClose })
                 <div className="flex items-center justify-between text-xs font-black text-slate-300 px-1">
                   <span className="flex items-center gap-1.5">
                     <BookOpen className="w-4 h-4 text-amber-400" />
-                    <span>完整對話內容回顧（可點擊 🔊 重聽美式發音）</span>
+                    <span>完整對話回顧</span>
                   </span>
-                  <span className="text-slate-400">共 {totalReviewedTurns} 輪對話</span>
+                  <span className="text-slate-400">共 {totalReviewedTurns} 輪</span>
                 </div>
 
                 {CLT_SCENARIOS.map(sc => {
@@ -718,7 +718,7 @@ export const ModuleCLT: React.FC<ModuleCLTProps> = ({ onUnlockReward, onClose })
               {/* Clean Dialogue Options */}
               <div className="space-y-1.5">
                 <div className="text-[11px] font-extrabold text-slate-300">
-                  請選擇最適合的禮貌回應：
+                  選擇禮貌回應：
                 </div>
 
                 <div className="space-y-2">

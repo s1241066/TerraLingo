@@ -16,7 +16,20 @@ const isProd = process.env.NODE_ENV === 'production';
 
 app.use(express.json());
 
-// Lazily create GoogleGenAI client so runtime env vars are always respected
+// Dedicated module-scope audio client (v1beta required for Gemini 3.8 TTS)
+const audioAi = process.env.GEMINI_API_KEY
+  ? new GoogleGenAI({
+      apiKey: process.env.GEMINI_API_KEY,
+      apiVersion: 'v1beta',
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        },
+      },
+    })
+  : null;
+
+// Lazily create GoogleGenAI client for text endpoints
 function getAiClient(): GoogleGenAI | null {
   const apiKey = process.env.GEMINI_API_KEY;
   if (!apiKey) return null;
@@ -30,14 +43,42 @@ function getAiClient(): GoogleGenAI | null {
   });
 }
 
-// Bounded in-memory cache for generated TTS WAV clips
+// Bounded in-memory cache, in-flight deduplication, and RPM rate-limit guard for TTS
 const ttsCache = new Map<string, string>();
-const MAX_TTS_CACHE = 150;
+const ttsInFlight = new Map<string, Promise<{ audioBase64?: string; retryAfterMs?: number }>>();
+const MAX_TTS_CACHE = 400;
+const TTS_RPM_WINDOW_MS = 62_000;
+const TTS_MAX_RPM = 3;
+const ttsRequestTimestamps: number[] = [];
+let ttsCooldownUntil = 0;
 
-// Natural American English TTS Endpoint (Gemini 3.8 Flash Lite TTS)
+function parseRetryDelayMs(err: unknown): number {
+  const raw = err instanceof Error ? err.message : String(err ?? '');
+  const secMatch = raw.match(/retry(?:\s+in|\s*Delay["':\s]*)(\d+(?:\.\d+)?)\s*s/i);
+  if (secMatch) {
+    const secs = Number.parseFloat(secMatch[1]);
+    if (Number.isFinite(secs) && secs > 0) {
+      return Math.ceil(secs * 1000) + 2000;
+    }
+  }
+  return 20_000;
+}
+
+function isQuotaOrRateLimitError(err: unknown): boolean {
+  const raw = err instanceof Error ? err.message : String(err ?? '');
+  const status = (err as { status?: number })?.status;
+  return (
+    status === 429 ||
+    raw.includes('429') ||
+    raw.includes('RESOURCE_EXHAUSTED') ||
+    raw.toLowerCase().includes('quota')
+  );
+}
+
+// Natural American English TTS Endpoint (Gemini 3.8 Flash Lite TTS via v1beta Interactions API)
 app.post('/api/tts', async (req, res) => {
   try {
-    const { text, gender, slow } = req.body as {
+    const { text, gender } = req.body as {
       text?: string;
       gender?: 'female' | 'male';
       slow?: boolean;
@@ -47,63 +88,109 @@ app.post('/api/tts', async (req, res) => {
       return res.status(400).json({ error: 'Text is required.' });
     }
 
-    const aiClient = getAiClient();
-    if (!aiClient) {
-      return res.json({ fallback: true });
+    if (!audioAi) {
+      return res.json({ fallback: true, retryAfterMs: 60_000 });
     }
 
     const voiceName = gender === 'male' ? 'Puck' : 'Kore';
-    const paceKey = slow ? 'slow' : 'normal';
-    const cacheKey = `${voiceName}:${paceKey}:${cleanText}`;
+    const cacheKey = `${voiceName}:${cleanText}`;
     const cached = ttsCache.get(cacheKey);
     if (cached) {
       return res.json({ audioBase64: cached, mimeType: 'audio/wav' });
     }
 
-    const style = slow
-      ? 'Warm, friendly General American English speaker. Speak at a noticeably slow, clear, relaxed pace for junior high school learners, pausing naturally between phrases while sounding completely human and fluent.'
-      : 'Warm, natural, fluent General American English speaker. Speak at an unhurried, conversational, easy-to-follow pace for junior high students, with lifelike intonation.';
+    // Share an already-running request for the same line & voice
+    const existingPromise = ttsInFlight.get(cacheKey);
+    if (existingPromise) {
+      const result = await existingPromise;
+      if (result.audioBase64) {
+        return res.json({ audioBase64: result.audioBase64, mimeType: 'audio/wav' });
+      }
+      return res.json({ fallback: true, retryAfterMs: result.retryAfterMs ?? 20_000 });
+    }
 
-    const response = await aiClient.models.generateContent({
-      model: 'gemini-3.8-flash-lite-tts',
-      contents: [
-        {
-          role: 'user',
-          parts: [
+    const now = Date.now();
+    if (now < ttsCooldownUntil) {
+      return res.json({ fallback: true, retryAfterMs: ttsCooldownUntil - now });
+    }
+
+    while (ttsRequestTimestamps.length > 0 && now - ttsRequestTimestamps[0] >= TTS_RPM_WINDOW_MS) {
+      ttsRequestTimestamps.shift();
+    }
+
+    if (ttsRequestTimestamps.length >= TTS_MAX_RPM) {
+      const waitMs = Math.max(2000, TTS_RPM_WINDOW_MS - (now - ttsRequestTimestamps[0]));
+      ttsCooldownUntil = now + waitMs;
+      return res.json({ fallback: true, retryAfterMs: waitMs });
+    }
+
+    ttsRequestTimestamps.push(now);
+
+    const style =
+      'Warm, natural, fluent General American English speaker. Speak at an unhurried, conversational, crystal-clear pace for junior high school learners, with lifelike intonation.';
+
+    const requestPromise = (async () => {
+      try {
+        const interaction = await audioAi.interactions.create({
+          model: 'gemini-3.8-flash-lite-tts',
+          input: [
             {
+              type: 'text',
               text: cleanText,
-              speechMetadata: {
-                style,
-              },
+              annotations: [
+                {
+                  type: 'speech_metadata',
+                  style,
+                },
+              ],
             },
           ],
-        },
-      ],
-      config: {
-        responseModalities: ['AUDIO'],
-        speechConfig: {
-          voiceConfig: {
-            prebuiltVoiceConfig: { voiceName },
+          response_format: { type: 'audio' },
+          generation_config: {
+            speech_config: [
+              {
+                language: 'en-US',
+                voice: voiceName,
+              },
+            ],
           },
-        },
-      },
-    });
+          store: false,
+        });
 
-    const base64Audio = response.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
-    if (!base64Audio) {
-      return res.json({ fallback: true });
+        const base64Audio = interaction.output_audio?.data;
+        if (!base64Audio) {
+          return { retryAfterMs: 15_000 };
+        }
+
+        if (ttsCache.size >= MAX_TTS_CACHE) {
+          const oldestKey = ttsCache.keys().next().value;
+          if (oldestKey) ttsCache.delete(oldestKey);
+        }
+        ttsCache.set(cacheKey, base64Audio);
+        return { audioBase64: base64Audio };
+      } catch (err) {
+        if (isQuotaOrRateLimitError(err)) {
+          const retryMs = parseRetryDelayMs(err);
+          ttsCooldownUntil = Date.now() + retryMs;
+          return { retryAfterMs: retryMs };
+        }
+        console.error('TTS unexpected error:', err instanceof Error ? err.message : err);
+        return { retryAfterMs: 30_000 };
+      } finally {
+        ttsInFlight.delete(cacheKey);
+      }
+    })();
+
+    ttsInFlight.set(cacheKey, requestPromise);
+    const result = await requestPromise;
+
+    if (result.audioBase64) {
+      return res.json({ audioBase64: result.audioBase64, mimeType: 'audio/wav' });
     }
-
-    if (ttsCache.size >= MAX_TTS_CACHE) {
-      const oldestKey = ttsCache.keys().next().value;
-      if (oldestKey) ttsCache.delete(oldestKey);
-    }
-    ttsCache.set(cacheKey, base64Audio);
-
-    return res.json({ audioBase64: base64Audio, mimeType: 'audio/wav' });
+    return res.json({ fallback: true, retryAfterMs: result.retryAfterMs ?? 20_000 });
   } catch (error) {
-    console.warn('TTS generation fallback:', error);
-    return res.json({ fallback: true });
+    console.error('TTS route error:', error instanceof Error ? error.message : error);
+    return res.json({ fallback: true, retryAfterMs: 20_000 });
   }
 });
 

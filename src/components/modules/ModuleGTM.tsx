@@ -72,21 +72,13 @@ export const ModuleGTM: React.FC<ModuleGTMProps> = ({ onEarnPoints, onClose }) =
   const currentQuiz = quizQuestions[currentQuizIndex];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-900/45">
-      <div className="relative w-full max-w-lg bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border-2 border-indigo-400 dark:border-indigo-500 overflow-hidden flex flex-col max-h-[80vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-900/50">
+      <div className="relative w-full max-w-lg lg:max-w-2xl bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border-2 border-indigo-400 dark:border-indigo-500 overflow-hidden flex flex-col max-h-[88vh]">
         {/* Header */}
         <div className="px-4 py-2.5 bg-gradient-to-r from-indigo-500 via-purple-500 to-pink-500 text-white flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="p-1.5 bg-white/20 rounded-xl shrink-0">
-              <Smartphone className="w-4 h-4 sm:w-5 sm:h-5" />
-            </div>
-            <div className="min-w-0">
-              <div className="text-[10px] uppercase tracking-wider font-black text-indigo-100 flex items-center gap-1.5">
-                <span>隨身英文知識筆記</span>
-                <span className="bg-indigo-700/60 text-[10px] px-1.5 py-0.5 rounded-full">Unit 5</span>
-              </div>
-              <h2 className="text-base sm:text-lg font-black leading-tight truncate">倫敦旅行筆記與隨堂測驗</h2>
-            </div>
+            <Smartphone className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+            <h2 className="text-base sm:text-lg font-black leading-tight truncate">倫敦測驗</h2>
           </div>
           <button
             onClick={onClose}
@@ -231,15 +223,7 @@ export const ModuleGTM: React.FC<ModuleGTMProps> = ({ onEarnPoints, onClose }) =
           )}
 
           {activeTab === 'grammar' && (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between px-1">
-                <span className="text-xs font-extrabold text-slate-500 dark:text-slate-400">
-                  點擊例句旁的喇叭即可聆聽美式發音
-                </span>
-                <span className="text-xs font-extrabold text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-1 rounded-full border border-indigo-200 dark:border-indigo-800">
-                  共 {GRAMMAR_RULES.length} 大重點
-                </span>
-              </div>
+            <div className="space-y-3">
 
               {GRAMMAR_RULES.map((rule, idx) => (
                 <div
@@ -343,18 +327,13 @@ export const ModuleGTM: React.FC<ModuleGTMProps> = ({ onEarnPoints, onClose }) =
 
               {/* Question Card */}
               <div className="p-3.5 rounded-xl bg-indigo-50 dark:bg-slate-700/60 border border-indigo-200 dark:border-indigo-800 space-y-2.5">
-                {/* Scenario Street Context Badge */}
+                {/* Scenario Street Context */}
                 <div className="flex items-center justify-between gap-2 p-2 rounded-lg bg-white/85 dark:bg-slate-800/85 border border-indigo-200 dark:border-indigo-700/60 text-[11px]">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span className="text-sm shrink-0">{currentQuiz.sceneEmoji || '🇬🇧'}</span>
-                    <div className="truncate">
-                      <span className="font-black text-indigo-700 dark:text-indigo-300">
-                        【實境考查看板】
-                      </span>
-                      <span className="text-slate-600 dark:text-slate-300 ml-1">
-                        {currentQuiz.sceneLabel || 'London Avenue Street Scene'}
-                      </span>
-                    </div>
+                    <span className="text-slate-700 dark:text-slate-200 font-bold truncate">
+                      {currentQuiz.sceneLabel || 'London Street'}
+                    </span>
                   </div>
                   {currentQuiz.englishAudio && (
                     <div className="flex items-center gap-1 shrink-0">

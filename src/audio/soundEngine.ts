@@ -247,7 +247,7 @@ class SoundEngine {
   private voicePreference: 'female' | 'male' | 'natural' = 'natural';
   private activeTtsAudio: HTMLAudioElement | null = null;
   private ttsCache = new Map<string, string>();
-  private serverTtsAvailable: boolean | null = null;
+  private serverTtsCooldownUntil = 0;
   private speechNonce = 0;
 
   private initVoices() {
@@ -472,40 +472,41 @@ class SoundEngine {
     this.stopSpeech();
     const currentNonce = this.speechNonce;
     const isSlow = rate < 0.76;
+    const voiceGender = genderPref || 'female';
+    const cacheKey = `${voiceGender}:${cleanText}`;
+    const cachedUrl = accent === 'US' ? this.ttsCache.get(cacheKey) : undefined;
 
-    // If explicitly asking for US (standard for all game characters) and server TTS isn't known disabled
-    if (accent === 'US' && this.serverTtsAvailable !== false) {
-      const cacheKey = `${genderPref || 'female'}:${isSlow ? 'slow' : 'normal'}:${cleanText}`;
-      const cachedUrl = this.ttsCache.get(cacheKey);
-      if (cachedUrl) {
-        this.playCachedDataUrl(cachedUrl, rate, currentNonce);
-        return;
-      }
+    if (cachedUrl) {
+      this.playCachedDataUrl(cachedUrl, rate, currentNonce);
+      return;
+    }
 
+    // If explicitly asking for US and not inside a server rate-limit cooldown window
+    if (accent === 'US' && Date.now() >= this.serverTtsCooldownUntil) {
       fetch('/api/tts', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           text: cleanText,
-          gender: genderPref || 'female',
+          gender: voiceGender,
           slow: isSlow,
         }),
       })
-        .then(res => (res.ok ? res.json() : { fallback: true }))
-        .then((data: { audioBase64?: string; mimeType?: string; fallback?: boolean }) => {
+        .then(res => (res.ok ? res.json() : { fallback: true, retryAfterMs: 20_000 }))
+        .then((data: { audioBase64?: string; mimeType?: string; fallback?: boolean; retryAfterMs?: number }) => {
           if (currentNonce !== this.speechNonce) return;
           if (data.audioBase64) {
-            this.serverTtsAvailable = true;
+            this.serverTtsCooldownUntil = 0;
             const dataUrl = `data:${data.mimeType || 'audio/wav'};base64,${data.audioBase64}`;
             this.ttsCache.set(cacheKey, dataUrl);
             this.playCachedDataUrl(dataUrl, rate, currentNonce);
           } else {
-            this.serverTtsAvailable = false;
+            this.serverTtsCooldownUntil = Date.now() + (data.retryAfterMs ?? 20_000);
             this.speakViaBrowserSynthesis(cleanText, 'US', genderPref, rate, currentNonce);
           }
         })
         .catch(() => {
-          this.serverTtsAvailable = false;
+          this.serverTtsCooldownUntil = Date.now() + 20_000;
           this.speakViaBrowserSynthesis(cleanText, 'US', genderPref, rate, currentNonce);
         });
       return;

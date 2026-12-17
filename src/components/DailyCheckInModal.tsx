@@ -30,21 +30,13 @@ export const DailyCheckInModal: React.FC<DailyCheckInModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/45">
-      <div className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border-2 border-amber-400 overflow-hidden flex flex-col max-h-[80vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-slate-950/50">
+      <div className="relative w-full max-w-md bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border-2 border-amber-400 overflow-hidden flex flex-col max-h-[85vh]">
         {/* Header */}
         <div className="px-4 py-2.5 bg-gradient-to-r from-amber-500 via-orange-500 to-rose-500 text-white flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
-            <div className="p-1.5 bg-white/20 rounded-xl shrink-0">
-              <Calendar className="w-4 h-4 sm:w-5 sm:h-5" />
-            </div>
-            <div className="min-w-0">
-              <div className="text-[10px] uppercase tracking-wider font-black text-amber-100 flex items-center gap-1">
-                <Sparkles className="w-3 h-3" />
-                <span>7日登入福利專區</span>
-              </div>
-              <h2 className="text-base sm:text-lg font-black leading-tight truncate">每日簽到領取特殊外觀</h2>
-            </div>
+            <Calendar className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+            <h2 className="text-base sm:text-lg font-black leading-tight truncate">每日簽到獎勵</h2>
           </div>
           <button
             onClick={onClose}
@@ -56,10 +48,6 @@ export const DailyCheckInModal: React.FC<DailyCheckInModalProps> = ({
 
         {/* Content */}
         <div className="p-3.5 sm:p-4 space-y-3 overflow-y-auto flex-1">
-          <p className="text-xs font-semibold text-slate-600 dark:text-slate-300">
-            天天登入回答問題、建設你的 TerraLingo 探索島！連續簽到可解鎖特殊建築造型與大量金幣！
-          </p>
-
           {/* 7-Day Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {DAILY_REWARDS.map(r => {

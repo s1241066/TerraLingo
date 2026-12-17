@@ -670,6 +670,8 @@ export class PlanetScene {
   private targetFov = 45;
   private currentFov = 45;
   private isBirdsEyeView = false;
+  private fogBaseNear = 26;
+  private fogBaseFar = 68;
   private savedPerspBeforeBirdsEye: {
     azimuth: number;
     polar: number;
@@ -835,8 +837,8 @@ export class PlanetScene {
     this.hemiLight = new THREE.HemisphereLight(0xe0f2fe, 0x166534, 1.2);
     this.scene.add(this.hemiLight);
 
-    // Camera (far=260 supports top-down orthographic dolly zoom cleanly)
-    this.camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 260);
+    // Camera (far=560 supports responsive top-down orthographic dolly zoom on mobile/tablet/laptop)
+    this.camera = new THREE.PerspectiveCamera(45, width / height, 0.15, 560);
     this.updateCameraPosition();
 
     // Groups
@@ -1966,7 +1968,7 @@ export class PlanetScene {
   }
 
   private refreshEditGridOverlay() {
-    const shouldShow = this.isEditMode || this.isPavingMode || this.draggingCitizen !== null;
+    const shouldShow = this.isEditMode || this.isPavingMode || this.isBirdsEyeView || this.draggingCitizen !== null;
     this.editGridGroup.visible = shouldShow;
     if (!shouldShow || !this.editGridMaterials) return;
 
@@ -2058,6 +2060,9 @@ export class PlanetScene {
 
     // 'grass' restores the natural island lawn
     if (tileType === 'grass') {
+      if (!this.isRestoringIsland) {
+        this.saveCurrentIslandMap();
+      }
       return true;
     }
 
@@ -2095,6 +2100,10 @@ export class PlanetScene {
         default:
           tex = createCobblestoneTexture();
       }
+      if (tex) {
+        tex.anisotropy = Math.min(4, this.renderer.capabilities.getMaxAnisotropy());
+        tex.needsUpdate = true;
+      }
       mat = new THREE.MeshStandardMaterial({
         map: tex,
         color: col,
@@ -2106,10 +2115,13 @@ export class PlanetScene {
       this.pavingMaterials.set(tileType, mat);
     }
 
-    const tileGeo = new THREE.PlaneGeometry(this.tileSize * 0.98, this.tileSize * 0.98);
+    // Slight overlap (+0.008m) prevents sub-pixel MSAA seams from exposing grass;
+    // checkerboard micro-elevation prevents Z-fighting along the 4mm shared edge.
+    const tileGeo = new THREE.PlaneGeometry(this.tileSize + 0.008, this.tileSize + 0.008);
     const tileMesh = new THREE.Mesh(tileGeo, mat);
     tileMesh.rotation.x = -Math.PI / 2;
-    tileMesh.position.set(gx * this.tileSize, 0.024, gz * this.tileSize);
+    const microOffsetY = ((Math.abs(gx + gz) & 1) === 1 ? 0.0006 : 0);
+    tileMesh.position.set(gx * this.tileSize, 0.024 + microOffsetY, gz * this.tileSize);
     tileMesh.receiveShadow = true;
     this.pavedTilesGroup.add(tileMesh);
     this.pavedTiles.set(key, { type: tileType, mesh: tileMesh });
@@ -2390,10 +2402,40 @@ export class PlanetScene {
     this.setTimeOfDay(evening ? 'night' : 'day');
   }
 
+  private syncFogWithCamera() {
+    if (!(this.scene.fog instanceof THREE.Fog)) return;
+    if (this.isBirdsEyeView || this.currentDistance > 38) {
+      const extra = Math.max(0, this.currentDistance - 24);
+      this.scene.fog.near = this.fogBaseNear + extra * 1.45;
+      this.scene.fog.far = this.fogBaseFar + extra * 2.25;
+    } else {
+      this.scene.fog.near = this.fogBaseNear;
+      this.scene.fog.far = this.fogBaseFar;
+    }
+  }
+
+  private computeBirdsEyeDistance(fovDeg = 14): number {
+    const w = this.container?.clientWidth || window.innerWidth || 1024;
+    const h = this.container?.clientHeight || window.innerHeight || 768;
+    const aspect = Math.max(0.35, w / Math.max(1, h));
+    const halfTan = Math.tan(((fovDeg * 0.5) * Math.PI) / 180);
+    const spanV = aspect < 0.75 ? 34.0 : 31.5;
+    const spanH = 29.0;
+    const distV = spanV / (2 * halfTan);
+    const distH = spanH / (2 * halfTan * aspect);
+    return Math.min(340, Math.max(90, Math.max(distV, distH)));
+  }
+
   public applyTimeOfDayLighting(mode: TimeOfDayMode) {
     if (mode === 'day') {
       this.scene.background = new THREE.Color(0xf0fdf4);
-      this.scene.fog = new THREE.Fog(0xf0fdf4, 26, 68);
+      this.fogBaseNear = 26;
+      this.fogBaseFar = 68;
+      if (this.scene.fog instanceof THREE.Fog) {
+        this.scene.fog.color.setHex(0xf0fdf4);
+      } else {
+        this.scene.fog = new THREE.Fog(0xf0fdf4, this.fogBaseNear, this.fogBaseFar);
+      }
       this.keyLight.color.setHex(0xfffaed);
       this.keyLight.intensity = 2.4;
       this.keyLight.position.set(18, 28, 18);
@@ -2403,7 +2445,13 @@ export class PlanetScene {
       this.starrySkyGroup.visible = false;
     } else if (mode === 'sunset') {
       this.scene.background = new THREE.Color(0xfb7185);
-      this.scene.fog = new THREE.Fog(0xfb7185, 22, 60);
+      this.fogBaseNear = 22;
+      this.fogBaseFar = 60;
+      if (this.scene.fog instanceof THREE.Fog) {
+        this.scene.fog.color.setHex(0xfb7185);
+      } else {
+        this.scene.fog = new THREE.Fog(0xfb7185, this.fogBaseNear, this.fogBaseFar);
+      }
       this.keyLight.color.setHex(0xf97316);
       this.keyLight.intensity = 1.9;
       this.keyLight.position.set(28, 12, 10);
@@ -2413,7 +2461,13 @@ export class PlanetScene {
       this.starrySkyGroup.visible = false;
     } else if (mode === 'night') {
       this.scene.background = new THREE.Color(0x090d16);
-      this.scene.fog = new THREE.Fog(0x090d16, 20, 58);
+      this.fogBaseNear = 20;
+      this.fogBaseFar = 58;
+      if (this.scene.fog instanceof THREE.Fog) {
+        this.scene.fog.color.setHex(0x090d16);
+      } else {
+        this.scene.fog = new THREE.Fog(0x090d16, this.fogBaseNear, this.fogBaseFar);
+      }
       this.keyLight.color.setHex(0x93c5fd);
       this.keyLight.intensity = 0.75;
       this.keyLight.position.set(-16, 24, -14);
@@ -2422,6 +2476,7 @@ export class PlanetScene {
       this.hemiLight.intensity = 0.45;
       this.starrySkyGroup.visible = true;
     }
+    this.syncFogWithCamera();
   }
 
   private updateCameraPosition() {
@@ -2458,6 +2513,8 @@ export class PlanetScene {
       this.isBirdsEyeView = false;
       this.targetFov = 45;
       this.savedPerspBeforeBirdsEye = null;
+      this.syncFogWithCamera();
+      this.refreshEditGridOverlay();
     }
 
     if (!this.focusedCitizen) {
@@ -2513,11 +2570,11 @@ export class PlanetScene {
         lookAtY: this.targetLookAt.y,
         lookAtZ: this.targetLookAt.z,
       };
-      // Smooth top-down orthographic-equivalent projection (narrow FOV + vertical distance)
+      // Smooth top-down orthographic-equivalent projection (narrow FOV + aspect-aware vertical distance)
       this.targetAzimuth = 0;
       this.targetPolar = 0.035;
-      this.targetFov = 10.5;
-      this.targetDistance = 138;
+      this.targetFov = 14;
+      this.targetDistance = this.computeBirdsEyeDistance(14);
       this.targetLookAt.set(0, 0, 0);
     } else {
       this.targetFov = 45;
@@ -2535,6 +2592,8 @@ export class PlanetScene {
         this.targetLookAt.set(0, 1.2, 0);
       }
     }
+    this.syncFogWithCamera();
+    this.refreshEditGridOverlay();
     return this.isBirdsEyeView;
   }
 
@@ -2555,6 +2614,8 @@ export class PlanetScene {
     this.targetPolar = Math.PI / 3.4;
     this.targetDistance = 24;
     this.targetLookAt.set(0, 1.2, 0);
+    this.syncFogWithCamera();
+    this.refreshEditGridOverlay();
   }
 
   private bindEvents() {
@@ -2754,7 +2815,7 @@ export class PlanetScene {
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
       if (this.isBirdsEyeView) {
-        this.targetDistance = Math.max(75, Math.min(195, this.targetDistance + e.deltaY * 0.065));
+        this.targetDistance = Math.max(65, Math.min(360, this.targetDistance + e.deltaY * 0.08));
       } else {
         this.targetDistance = Math.max(4.0, Math.min(46, this.targetDistance + e.deltaY * 0.015));
       }
@@ -2767,6 +2828,9 @@ export class PlanetScene {
       this.camera.aspect = w / h;
       this.camera.updateProjectionMatrix();
       this.renderer.setSize(w, h);
+      if (this.isBirdsEyeView) {
+        this.targetDistance = this.computeBirdsEyeDistance(this.targetFov);
+      }
     };
 
     this.canvas.addEventListener('mousedown', onPointerDown);
@@ -2875,6 +2939,7 @@ export class PlanetScene {
         this.camera.fov = this.currentFov;
         this.camera.updateProjectionMatrix();
       }
+      this.syncFogWithCamera();
       this.updateCameraPosition();
 
       // Gentle Island Spin when not dragging, focusing on an NPC, or in Bird's-Eye View
